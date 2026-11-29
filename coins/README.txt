@@ -14,3 +14,9 @@ Logos and trademarks belong to their respective token projects; they are used on
 the listed market symbols. No price data is imported from these sources.
 Ambiguous or unmatched symbols get no image and are shown with text initials instead of a
 possibly unrelated logo.
+
+2026-11-29 additions (128x128 WebP):
+- Exchange-provided token icons for symbols listed on that exchange: Binance asset list (bin.bnbstatic.com),
+  OKX currency icons (static.okx.com).
+- Parqet logo API (https://assets.parqet.com) crypto logos, then CoinGecko market list (top 6000 by market
+  cap, same ticker) for the remaining ones.

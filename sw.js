@@ -1,8 +1,9 @@
 // 離線快取：打包後的程式、幣種圖示、App 圖示檔名不會變，第二次打開直接用手機裡的，打開更快。
 // 首頁和版本檔（index.html、version.json）一律走網路，才拿得到新版。
-const CACHE = 'oxc-static-v1';
+// 換了同檔名的圖（11/29 幣圖示換高畫質）要換版本號，舊快取在 activate 時清掉
+const CACHE = 'oxc-static-v2';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('oxc-static-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
