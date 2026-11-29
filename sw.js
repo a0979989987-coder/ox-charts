@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
   }));
 });
 
-// 點快訊通知：打開（或切回）OX 圖表；後台通知（日報、檢舉）打開後台那一頁
+// 點快訊通知：打開（或切回）OX Trading；後台通知（日報、檢舉）打開後台那一頁
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const d = e.notification.data || {};
