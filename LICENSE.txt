@@ -1,0 +1,18 @@
+OX Trading — https://oxtrading.app
+Copyright (c) 2026 OX Trading (Snsheng). All rights reserved.
+
+本網站（OX Trading）的程式碼、打包後的程式檔、介面設計、指標算法（含雙極結構、OX 結構等原創指標）、
+圖示、圖片與文字，均受著作權法保護，保留一切權利。
+
+未經著作權人書面授權，禁止：
+- 複製、下載後重新發布本站任何程式檔或網頁
+- 修改、反編譯、還原本站程式
+- 將本站程式或其中任何部分用於其他網站、App 或商業用途
+
+This software and its compiled files are proprietary. No license is granted to copy, modify,
+decompile, redistribute, or reuse any part of it without prior written permission.
+
+第三方開源元件依其各自授權條款使用，詳見 /licenses/ 資料夾。
+Third-party open-source components remain under their own licenses; see /licenses/.
+
+聯絡 / Contact: 透過 OX Trading 網站內「客服中心」或 LINE 社群聯繫。
