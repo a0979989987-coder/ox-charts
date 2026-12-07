@@ -1,0 +1,2 @@
+/*! © 2026 OX Trading (Snsheng) — https://oxtrading.app — All rights reserved. 未經書面授權，禁止複製、修改、反編譯、散布。 */
+import{a as e}from"./react-KEMAEj3_.js";var t=e(()=>({tab:`chat`,sub:`new`,thread:null,threadRow:null,compose:null,posted:0,cs:!1,updates:!1})),n=`oxc-plaza-open`;export{t as n,n as t};
