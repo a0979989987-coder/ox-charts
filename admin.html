@@ -15,6 +15,12 @@
     <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png?v=1127" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=1127" />
     <title>OXTrading 後台</title>
+    <!-- 12/08 資安：App 自己只裝一個離線快取程式（範圍＝這個資料夾）。範圍比它窄的（例如只管 /?p1）不是我們裝的：
+         以前 Pine 直譯器有洞的時候，進得來的人可以先多裝幾個「舊版」的窄範圍，等我們換新版、清掉假程式檔之後，靠它們把假檔再交出來幾次。
+         每次打開都先把這種註冊取消。一定要放在所有程式檔前面、直接寫在這一頁裡（這一頁一律走網路拿，寫不進假的） -->
+    <script>
+      (function () { try { var b = new URL('./', location.href).href, sw = navigator.serviceWorker; if (sw) sw.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (r.scope !== b && r.scope.indexOf(b) === 0) r.unregister(); }); }).catch(function () {}); } catch (e) {} })();
+    </script>
     <script type="module" crossorigin src="./assets/admin-iUWffaxS.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="./assets/react-KEMAEj3_.js">

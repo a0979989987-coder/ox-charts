@@ -38,38 +38,44 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OX Trading" />
     <meta name="twitter:image" content="https://oxtrading.app/og.jpg?v=1127b" />
-    <script type="module" crossorigin src="./assets/main-BLKVShfF.js"></script>
+    <!-- 12/08 資安：App 自己只裝一個離線快取程式（範圍＝這個資料夾）。範圍比它窄的（例如只管 /?p1）不是我們裝的：
+         以前 Pine 直譯器有洞的時候，進得來的人可以先多裝幾個「舊版」的窄範圍，等我們換新版、清掉假程式檔之後，靠它們把假檔再交出來幾次。
+         每次打開都先把這種註冊取消。一定要放在所有程式檔前面、直接寫在這一頁裡（這一頁一律走網路拿，寫不進假的） -->
+    <script>
+      (function () { try { var b = new URL('./', location.href).href, sw = navigator.serviceWorker; if (sw) sw.getRegistrations().then(function (rs) { rs.forEach(function (r) { if (r.scope !== b && r.scope.indexOf(b) === 0) r.unregister(); }); }).catch(function () {}); } catch (e) {} })();
+    </script>
+    <script type="module" crossorigin src="./assets/main-C64MQCoz.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="./assets/react-KEMAEj3_.js">
     <link rel="modulepreload" crossorigin href="./assets/Avatar-B9UP2hfD.js">
     <link rel="modulepreload" crossorigin href="./assets/i18n-CSTccrvl.js">
     <link rel="modulepreload" crossorigin href="./assets/exchanges-D_QFe31X.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-BPIcYB4_.js">
-    <link rel="modulepreload" crossorigin href="./assets/tickers-D2GSByJs.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-t1vtK6PV.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-Dbgqn12a.js">
+    <link rel="modulepreload" crossorigin href="./assets/tickers-BCARM_dC.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-C9mEp3hi.js">
     <link rel="modulepreload" crossorigin href="./assets/audio-CLaPmHuO.js">
     <link rel="modulepreload" crossorigin href="./assets/common-C50WdB_V.js">
-    <link rel="modulepreload" crossorigin href="./assets/cloud-C97ZhREE.js">
-    <link rel="modulepreload" crossorigin href="./assets/lobbyApi--TWsEEtv.js">
-    <link rel="modulepreload" crossorigin href="./assets/LoginDialog-CJ34vmNl.js">
+    <link rel="modulepreload" crossorigin href="./assets/cloud-DsTU2k6D.js">
+    <link rel="modulepreload" crossorigin href="./assets/lobbyApi-C8yF5z6L.js">
+    <link rel="modulepreload" crossorigin href="./assets/LoginDialog-CVC4gZR3.js">
     <link rel="modulepreload" crossorigin href="./assets/Calendar-DB3bGO5r.js">
-    <link rel="modulepreload" crossorigin href="./assets/market-BELFm8g0.js">
-    <link rel="modulepreload" crossorigin href="./assets/feed-88aGH9EF.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-BlmNMDhc.js">
-    <link rel="modulepreload" crossorigin href="./assets/board-C9TVijYQ.js">
-    <link rel="modulepreload" crossorigin href="./assets/registry-lXac-lbH.js">
+    <link rel="modulepreload" crossorigin href="./assets/market-B0MSyxbg.js">
+    <link rel="modulepreload" crossorigin href="./assets/feed-Cy77aHTH.js">
+    <link rel="modulepreload" crossorigin href="./assets/data-DN_OEtd-.js">
+    <link rel="modulepreload" crossorigin href="./assets/board-Br7Gwpos.js">
+    <link rel="modulepreload" crossorigin href="./assets/registry-Dka0TNjk.js">
     <link rel="modulepreload" crossorigin href="./assets/snap-DnPxVfUr.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-CMrshX8S.js">
-    <link rel="modulepreload" crossorigin href="./assets/CardButton-BH0bAkkj.js">
+    <link rel="modulepreload" crossorigin href="./assets/data-s2QHkXpd.js">
+    <link rel="modulepreload" crossorigin href="./assets/CardButton-BRoqBz7-.js">
     <link rel="modulepreload" crossorigin href="./assets/plazaStore-BPTTZz-8.js">
-    <link rel="modulepreload" crossorigin href="./assets/api-RId5rR0P.js">
+    <link rel="modulepreload" crossorigin href="./assets/api-k6ELeTpB.js">
     <link rel="modulepreload" crossorigin href="./assets/time-Dq0RI2F1.js">
-    <link rel="modulepreload" crossorigin href="./assets/shareImage-D6ilfyiW.js">
-    <link rel="modulepreload" crossorigin href="./assets/guessApi-Z3Qat0ZX.js">
+    <link rel="modulepreload" crossorigin href="./assets/shareImage-BD4YgYEb.js">
+    <link rel="modulepreload" crossorigin href="./assets/guessApi-B0jwdLpR.js">
     <link rel="modulepreload" crossorigin href="./assets/api-BO17tBSo.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-CnHfePFG.js">
-    <link rel="modulepreload" crossorigin href="./assets/context-C1L_-gY8.js">
-    <link rel="modulepreload" crossorigin href="./assets/Social-B2cs3WLP.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-KWZv-QSi.js">
+    <link rel="modulepreload" crossorigin href="./assets/context-BAq2hGqf.js">
+    <link rel="modulepreload" crossorigin href="./assets/Social-D-EAmMjo.js">
     <link rel="modulepreload" crossorigin href="./assets/ui-DAaIzsS-.js">
     <link rel="stylesheet" crossorigin href="./assets/cards-SqmBH18u.css">
     <link rel="stylesheet" crossorigin href="./assets/api-BiAbFJC2.css">
