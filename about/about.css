@@ -822,3 +822,19 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 .mode.to-member button[data-mode-go="member"], .mode.to-free button[data-mode-go="free"] { color: #fff; }
 .mode.to-member button[data-mode-go="member"] { color: #2a0a10; }
 .mode.to-member button[data-mode-go="free"], .mode.to-free button[data-mode-go="member"] { color: var(--t2); }
+
+/* OX 福利（免費，12/10） */
+#gift { --acc-rgb: 245, 180, 70; }
+.gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.gift-card { display: flex; flex-direction: column; gap: 6px; padding: 22px; border-radius: 18px; text-decoration: none; color: var(--t1); background: rgba(10, 12, 17, .66); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--line); transition: border-color .3s ease, transform .3s var(--ease); }
+@media (hover: hover) { .gift-card:hover { border-color: rgba(245, 180, 70, .5); transform: translate3d(0, -3px, 0); } }
+.gift-card b { font-size: 17px; font-weight: 600; margin-top: 8px; }
+.gift-card span:last-child { font-size: 14px; line-height: 1.6; color: var(--t2); }
+.gi { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: #fff; }
+.gi svg { width: 22px; height: 22px; }
+.gi.pdf { background: linear-gradient(160deg, #f5c45a, #e0892c); }
+.gi.vid { background: linear-gradient(160deg, #5b8cff, #3d5bd9); }
+.gi.ox { background: linear-gradient(160deg, #2fd0a8, #0e9f8f); }
+#gift .join { justify-content: center; }
+@media (max-width: 900px) { .gift-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .gift-grid { gap: 8px; } .gift-card { padding: 14px; border-radius: 14px; } .gift-card b { font-size: 14.5px; margin-top: 4px; } .gift-card span:last-child { font-size: 12px; } .gi { width: 32px; height: 32px; border-radius: 9px; } .gi svg { width: 18px; height: 18px; } }
