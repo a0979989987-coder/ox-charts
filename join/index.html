@@ -6,23 +6,27 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#05060a" />
-    <meta name="description" content="OX Trading 活動報名" />
+    <meta name="description" content="OX Trading 7 天交易訓練報名：4 場直播、每場隔天闖關作業，OX 會員限定。" />
     <link rel="icon" type="image/png" sizes="64x64" href="../icons/favicon-64.png?v=1127" />
     <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=1127" />
     <title>OX Trading 活動報名</title>
     <!-- 12/10 活動報名從圖表 App 搬出來，自己一頁：oxtrading.app/join/?e=活動代號（可帶 &src=來源） -->
     <script src="../sw-clean.js"></script>
-    <script type="module" crossorigin src="../assets/join-ByonGoKr.js"></script>
+    <script type="module" crossorigin src="../assets/join-N6B4AT9r.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="../assets/react-KEMAEj3_.js">
     <link rel="modulepreload" crossorigin href="../assets/auth-C0vMUsXo.js">
     <link rel="modulepreload" crossorigin href="../assets/clubApi-BkzViBqq.js">
     <link rel="modulepreload" crossorigin href="../assets/bits-DqnPJTmr.js">
-    <link rel="modulepreload" crossorigin href="../assets/Linky-DSmmndh6.js">
+    <link rel="modulepreload" crossorigin href="../assets/t7promo-C8bs3WLj.js">
+    <link rel="modulepreload" crossorigin href="../assets/fxbridge-CPQwvjgd.js">
     <link rel="stylesheet" crossorigin href="../assets/bits-B7bYlMAO.css">
-    <link rel="stylesheet" crossorigin href="../assets/join-lyf2Gfw0.css">
+    <link rel="stylesheet" crossorigin href="../assets/join-BY3KhTKt.css">
   </head>
   <body class="site">
-    <div id="root"></div>
+    <!-- 12/10 跟會員頁同一個星系（public/member/fx.js）：在報名卡片正後面，按「立即報名」整個被吸進卡片 -->
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="root"></div>
+    <script src="../member/fx.js" defer></script>
   </body>
 </html>

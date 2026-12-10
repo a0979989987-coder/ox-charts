@@ -838,3 +838,19 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 #gift .join { justify-content: center; }
 @media (max-width: 900px) { .gift-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .gift-grid { gap: 8px; } .gift-card { padding: 14px; border-radius: 14px; } .gift-card b { font-size: 14.5px; margin-top: 4px; } .gift-card span:last-child { font-size: 12px; } .gi { width: 32px; height: 32px; border-radius: 9px; } .gi svg { width: 18px; height: 18px; } }
+
+/* ===== 12/10 首屏「7 天交易訓練」預告（永盛：首頁要大大的做預告；12/14（一）18:00 後自動消失）===== */
+.t7-over [data-t7] { display: none !important; }
+.t7 { display: flex; flex-direction: column; width: 100%; max-width: 460px; margin-top: 26px; padding: 18px 18px 16px; border-radius: 22px; text-align: left; text-decoration: none; color: var(--t1); background: rgba(5, 6, 8, .82); box-shadow: 0 0 0 1px rgba(233, 210, 162, .5) inset, 0 18px 50px rgba(0, 0, 0, .55); }
+.t7-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #c3c7ce; }
+.t7-top b { font-weight: 600; letter-spacing: .08em; color: #e9d2a2; }
+.t7-h { margin-top: 8px; font-size: clamp(30px, 8.4vw, 38px); font-weight: 700; line-height: 1.15; letter-spacing: .01em; color: #fff; }
+.t7-days { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, .1); border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.t7-days i { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 11px 0 10px; font-style: normal; font-size: 12px; color: var(--t2); }
+.t7-days i + i { border-left: 1px solid rgba(255, 255, 255, .1); }
+.t7-days b { font-size: 18px; font-weight: 600; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.t7-note { margin-top: 12px; font-size: 13.5px; line-height: 1.6; color: #c3c7ce; }
+.t7-go { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; margin-top: 14px; border-radius: 14px; font-size: 16.5px; font-weight: 700; color: #17100a; background: #e9d2a2; transition: background-color .2s ease; }
+.t7-go svg { width: 16px; height: 16px; }
+.t7:hover .t7-go, .t7:active .t7-go { background: #f2dfb6; }
+html[data-mode="member"] .t7 { background: rgba(14, 3, 6, .84); }

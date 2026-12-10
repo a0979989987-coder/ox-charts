@@ -6,6 +6,7 @@
    5. 背景粒子（v3）：每一段一種流法、一種顏色（K 線、連成網、往上冒、漩渦、沿著 W 走、波浪、往外散、往中間聚…）；
       換段時不重來、不震，粒子自己慢慢被拉成下一段的樣子，顏色一起漸變（約 1.4 秒）
    6. 實機影片：進畫面才載入、才播，離開就暫停；減少動態時不自動播，改成給播放鍵
+   10. 7 天交易訓練報名入口（帶 data-t7 的）：12/14（一）18:00 截止後自動消失
    這支放在 <head> 同步載入：先加 class 決定要不要藏起來等浮上，避免先閃一下再消失。正式站 CSP 只准同網域 script，不要改成內嵌。 */
 (function () {
   'use strict';
@@ -20,6 +21,11 @@
   var MEMBER_IDS = { join: 1, 'm-learn': 1, 'm-tools': 1, 'm-t7': 1, 'm-perks': 1, member: 1 };
   var hash0 = (location.hash || '').slice(1);
   root.setAttribute('data-mode', MEMBER_IDS[hash0] ? 'member' : 'free');
+
+  // 7 天交易訓練報名截止：台灣時間 12/14（一）18:00。過了就先加 class，報名入口一開始就不畫
+  var T7_END = Date.parse('2026-12-14T18:00:00+08:00');
+  var t7Over = function () { return Date.now() >= T7_END; };
+  if (t7Over()) root.classList.add('t7-over');
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();
@@ -247,6 +253,26 @@
       setMode(a.getAttribute('data-mode-go'), href.charAt(0) === '#' ? href.slice(1) : '', a);
     });
     if (MEMBER_IDS[hash0]) setTimeout(function () { jumpTo(hash0); }, 0);
+
+    /* 10 7 天交易訓練報名入口：過了截止時間就拿掉；頁面一直開著跨過那一刻、切回這個分頁、按下去那一刻都會再檢查 */
+    var t7Kill = function () {
+      if (!t7Over()) return false;
+      root.classList.add('t7-over');
+      var gone = document.querySelectorAll('[data-t7]');
+      each(gone, function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+      if (gone.length) { try { window.dispatchEvent(new Event('resize')); } catch (e) {} } // 首屏高度變了，光線要重新量
+      return true;
+    };
+    if (!t7Kill()) {
+      var t7Arm = function () { setTimeout(function () { if (!t7Kill()) t7Arm(); }, Math.min(Math.max(T7_END - Date.now(), 0) + 300, 6e8)); };
+      t7Arm();
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) t7Kill(); });
+      window.addEventListener('pageshow', t7Kill);
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('[data-t7]') : null;
+        if (a && t7Kill()) e.preventDefault();
+      }, true);
+    }
 
     /* 6 實機影片 */
     var vids = document.querySelectorAll('video[data-src]');
