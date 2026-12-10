@@ -1,0 +1,2 @@
+/*! © 2026 OX Trading (Snsheng) — https://oxtrading.app — All rights reserved. 未經書面授權，禁止複製、修改、反編譯、散布。 */
+import{a as e}from"./react-KEMAEj3_.js";var t=e(()=>({mode:`analyze`,pending:!1,pendingQ:``,chartOpen:!0,home:0,pineQ:``,pineNew:0}));function n(e=``){t.setState({mode:`analyze`,pending:!0,pendingQ:e})}var r={open:null,close:null};function i(e=``,n){t.setState(t=>({mode:`pine`,pineQ:e.trim().slice(0,300),pineNew:t.pineNew+1})),r.open?r.open(`pine`,``,!0):n?.()}export{t as i,r as n,i as r,n as t};
