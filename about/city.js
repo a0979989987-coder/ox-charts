@@ -452,10 +452,27 @@
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn('city shader', gl.getShaderInfoLog(s)); return null; }
     return s;
   }
-  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
-  if (!vs || !fs) { root.setAttribute('data-city', 'off'); return; }
-  var pg = gl.createProgram(); gl.attachShader(pg, vs); gl.attachShader(pg, fs); gl.linkProgram(pg);
-  if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) { root.setAttribute('data-city', 'off'); return; }
+  // 12/11：第一次打開時著色器要編很久（Windows Chrome 實測 20 幾秒），以前一載入就同步編，整頁卡住點不動。
+  // 現在：版面先照「有背景」排好（data-city＝on，畫布先透明），網頁載完才開始編；瀏覽器支援就在背景編（KHR_parallel_shader_compile），
+  // 一路不去問「編好了沒」以外的事，編好才 start()，畫出第一張再把畫布淡入。編失敗就關掉背景，網頁照舊。
+  root.setAttribute('data-city', 'on');
+  if (!/[?&]cube=[012]/.test(location.search)) root.setAttribute('data-cube', 'off');
+  var PX = gl.getExtension('KHR_parallel_shader_compile'), vs, fs, pg;
+  function raw(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  function off() { root.setAttribute('data-city', 'off'); }
+  function kick() {
+    vs = raw(gl.VERTEX_SHADER, VS); fs = raw(gl.FRAGMENT_SHADER, FS);
+    pg = gl.createProgram(); gl.attachShader(pg, vs); gl.attachShader(pg, fs); gl.linkProgram(pg);
+    setTimeout(wait, 60);
+  }
+  function wait() {
+    if (PX && !gl.getProgramParameter(pg, PX.COMPLETION_STATUS_KHR)) { setTimeout(wait, 150); return; }
+    if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) { if (window.console) console.warn('city shader', gl.getShaderInfoLog(fs)); off(); return; }
+    try { start(); } catch (e) { off(); }
+  }
+  if (document.readyState === 'complete') setTimeout(kick, 120); else window.addEventListener('load', function () { setTimeout(kick, 120); });
+
+  function start() {
   gl.useProgram(pg);
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -563,6 +580,9 @@
     community: { form: 6, y: 12, pitch: -.56, speed: 7, rest: 19, ahead: 26, x: 1, foc: 22, dawn: .3, top: '#000000', hor: '#03050f', glow: '#3a7cff' },
     faq:       { form: 7, y: 1.5, pitch: .06, speed: .5, foc: 18, dawn: .35, wet: 1, top: '#000000', hor: '#01040b', glow: '#1060d8' },
     outro:     { form: 8, y: 3.6, pitch: .05, speed: .7, foc: 10, dawn: 1, top: '#000002', hor: '#060814', glow: '#ffb060' },
+    // 12/11 合作交易所：水晶大道（兩排柱子夾一條路），免費藍、會員金
+    partners:  { form: 1, y: 2.6, pitch: .08, speed: 2.4, foc: 14, dawn: .6, top: '#000000', hor: '#01030a', glow: '#1e6cff' },
+    mpartners: { form: 1, y: 2.6, pitch: .08, speed: 2.4, foc: 14, dawn: .8, top: '#000000', hor: '#0c0305', glow: '#e8a040' },
     mhero:     { form: 0, y: 4.3, pitch: .0, speed: .3, foc: 8, dawn: .4, top: '#000000', hor: '#0a0204', glow: '#e09a30' },
     join:      { form: 4, y: 3.0, pitch: .13, speed: 6, rest: 13, ahead: 22, foc: 13, dawn: .9, top: '#000000', hor: '#0c0305', glow: '#ffb040' },
     'm-learn': { form: 2, y: 4.2, pitch: .15, speed: 1.6, foc: 12, dawn: .4, top: '#000000', hor: '#0a0205', glow: '#d83a50' },
@@ -856,7 +876,9 @@
   }
 
   var last = 0, raf = 0, acc = 0, nfr = 0, avg = 16;
+  var shown = false;
   function frame(t) {
+    if (!shown) { shown = true; setTimeout(function () { root.setAttribute('data-city-ready', ''); }, 30); }
     raf = 0;
     var dt = last ? (t - last) / 1000 : .016; last = t;
     if (dt > .1) dt = .1;
@@ -878,7 +900,7 @@
     for (var i = 0; i < list.length; i++) {
       var s = list[i]; if (s.offsetParent === null) continue;
       var key = s.id || (s.classList.contains('hero-m') ? 'mhero' : s.classList.contains('hero') ? 'hero' : s.classList.contains('outro') ? 'outro' : 'faq');
-      if (mode && (key === 'faq' || key === 'outro')) key = 'm' + key;
+      if (mode && (key === 'faq' || key === 'outro' || key === 'partners')) key = 'm' + key;
       var r = s.getBoundingClientRect(), top = r.top + window.pageYOffset;
       var st = s.querySelector('.scene');                                // 大景那一屏
       var sb = st ? st.getBoundingClientRect().bottom + window.pageYOffset : (key === 'outro' || key === 'moutro' ? top + r.height : top);
@@ -923,7 +945,7 @@
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   lw = window.innerWidth; size();
-  if (reduce) { for (var ri = 0; ri < 200; ri++) step(.05); C.lit = ALL_LIT; draw(); } else wake();
+  if (reduce) { for (var ri = 0; ri < 200; ri++) step(.05); C.lit = ALL_LIT; draw(); root.setAttribute('data-city-ready', ''); } else wake();
 
   // 測試用：go＝像滑過去一樣（會鑽）、jump＝直接擺到那個地方、snap＝快轉到停下來的樣子
   window.OXCITY = {
@@ -935,4 +957,5 @@
     step: function (dt, n) { for (var i = 0; i < (n || 1); i++) step(dt); draw(); },
     C: C, T: T, F: F, SC: SC, G: G, Q: Q, Z: Z
   };
+  }
 })();

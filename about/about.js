@@ -25,6 +25,9 @@
   var T7_END = Date.parse('2026-12-15T18:00:00+08:00');
   var t7Over = function () { return Date.now() >= T7_END; };
   if (t7Over()) root.classList.add('t7-over');
+  // 12/11 BingX × OX 合作活動：到 2027/1/10 23:59（台北）。過了活動卡（data-bx）收起來、Bitget 排回前面
+  var BX_END = Date.parse('2027-01-10T23:59:59+08:00');
+  if (Date.now() >= BX_END) root.classList.add('bx-over');
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();

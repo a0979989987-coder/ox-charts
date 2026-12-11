@@ -1059,3 +1059,50 @@ html[data-city="on"] .sec .scene { min-height: 46vh; min-height: 46svh; }
 /* 12/11 永盛：大標題和下面內容中間、7 天卡下面還是空一大段，「比例非常不協調」→ 每章開頭不留整屏，標題上下只留一般段落的間距 */
 html[data-city="on"] .sec .scene { min-height: 0; padding-top: 64px; padding-bottom: 30px; }
 html[data-city="on"] .hero .scene { padding-bottom: 8px; }
+/* 12/11：3D 背景改成網頁載完才在背景準備，準備好、畫出第一張才淡入（之前一打開就同步準備，第一次整頁卡 20 幾秒） */
+html[data-city="on"] #city { opacity: 0; transition: opacity .9s ease; }
+html[data-city="on"][data-city-ready] #city { opacity: 1; }
+
+/* ===== 12/11 合作交易所（永盛：官網也要，跟會員頁一起）===== */
+.partners .head { margin-bottom: 26px; }
+.bxp { display: flex; gap: 18px; align-items: stretch; width: 100%; max-width: 640px; margin: 0 auto; padding: 14px; border-radius: 22px; text-decoration: none; color: var(--t1); background: rgba(6, 7, 10, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; transition: background-color .2s ease; }
+.bxp:hover { background: rgba(14, 16, 22, .8); }
+.bxp-img { flex: none; width: 132px; height: auto; aspect-ratio: 300 / 534; object-fit: cover; border-radius: 12px; }
+.bxp-tx { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 4px 4px 2px 0; }
+.bxp-tag { align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; color: #0a0b0d; background: #e9d2a2; }
+.bxp-tx > b { font-size: 17px; line-height: 1.35; font-weight: 700; color: #fff; }
+.bxp-li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: #d4d7dd; }
+.bxp-li i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; font-style: normal; font-size: 11px; font-weight: 700; color: #e9d2a2; box-shadow: 0 0 0 1px rgba(233, 210, 162, .55) inset; }
+.bxp-tx small { font-size: 11.5px; line-height: 1.55; color: var(--t3); }
+.bxp-go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; font-size: 14.5px; font-weight: 700; color: #e9d2a2; }
+.bxp-go svg, .ex-row svg { flex: none; width: 14px; height: 14px; }
+.ex-list { display: flex; flex-direction: column; width: 100%; max-width: 640px; margin: 14px auto 0; border-radius: 18px; overflow: hidden; background: rgba(6, 7, 10, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; }
+.ex-row { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 18px; text-decoration: none; color: var(--t1); transition: background-color .2s ease; }
+.ex-row + .ex-row { border-top: 1px solid rgba(255, 255, 255, .08); }
+.ex-row:hover { background: rgba(255, 255, 255, .05); }
+.ex-row img { flex: none; width: 36px; height: 36px; border-radius: 10px; }
+.ex-row span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ex-row b { font-size: 16px; font-weight: 600; color: #fff; }
+.ex-row small { font-size: 12.5px; color: var(--t3); }
+.ex-row svg { color: var(--t3); }
+.partners .join { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 22px; text-align: center; }
+.partners .fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.bx-over [data-bx] { display: none !important; }
+.bx-over .ex-bitget { order: -1; }
+@media (max-width: 520px) {
+  .bxp { gap: 13px; padding: 12px; }
+  .bxp-img { width: 104px; }
+  .bxp-tx { gap: 6px; }
+  .bxp-tx > b { font-size: 15.5px; }
+  .bxp-li { font-size: 12.5px; }
+}
+/* 標誌底色照兩家 App 圖示：BingX 藍底白 X、Bitget 青底黑標（Bitget 的標是黑的，直接放黑底看不到） */
+.ex-row img { box-sizing: border-box; padding: 6px; }
+.ex-bingx img { background: #2a55ff; }
+.ex-bitget img { background: #00e8f0; }
+/* 12/11「影片點不了」：從 0 學交易的封面改成連結 */
+a.cover, a.g-img { display: block; color: inherit; text-decoration: none; }
+a.cover img, a.g-img img { transition: transform .5s var(--ox-ease, ease); }
+a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
+/* 12/11「教學」新頁 /learn/：從 0 學交易那張卡兩個連結並排 */
+.lnks { display: flex; flex-wrap: wrap; gap: 6px 22px; }
