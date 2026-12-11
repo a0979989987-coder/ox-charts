@@ -839,9 +839,172 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 @media (max-width: 900px) { .gift-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .gift-grid { gap: 8px; } .gift-card { padding: 14px; border-radius: 14px; } .gift-card b { font-size: 14.5px; margin-top: 4px; } .gift-card span:last-child { font-size: 12px; } .gi { width: 32px; height: 32px; border-radius: 9px; } .gi svg { width: 18px; height: 18px; } }
 
-/* ===== 12/10 首屏「7 天交易訓練」預告（永盛：首頁要大大的做預告；12/15（二）18:00 後自動消失）===== */
+/* ===== 12/10 往下滑重做（永盛：粒子線看起來廉價、學 Bitget 往下滑的段落）=====
+   拿掉粒子和段落的彩色光；純黑底、置中大標、細線分格、真實畫面；動態只留浮上來。 */
+.t-free { background: #050608; }
+.sec::before { background: var(--line) !important; }
+.sec .lede, .sec .mini p, .hero-sub { text-shadow: none; }
+.sec .ft-media::before, .glow { display: none; }
+.head.c { margin-inline: auto; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.head.c .lede { margin-inline: auto; }
+.sec h2 { font-size: clamp(32px, 4.4vw, 56px); line-height: 1.18; letter-spacing: -.02em; color: #fff; }
+.sec .eyebrow { justify-content: center; color: var(--t3); font-size: 13px; letter-spacing: .14em; }
+.sec .eyebrow b { display: none; }
+.teaser-card .eyebrow, .join-card .eyebrow { justify-content: flex-start; }
+.join-card .head.c, .teaser-card .head.c { text-align: left; align-items: flex-start; }
+
+/* 功能分頁 */
+#features { --acc-rgb: 255, 255, 255; }
+.tabs { display: flex; justify-content: center; gap: clamp(22px, 3vw, 44px); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; position: relative; padding: 0 0 14px; background: none; border: 0; font: inherit; font-size: 17px; font-weight: 500; color: var(--t3); cursor: pointer; transition: color .25s var(--ease); -webkit-tap-highlight-color: transparent; }
+.tabs button:hover { color: var(--t2); }
+.tabs button[aria-selected="true"] { color: var(--t1); }
+.tabs button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--t1); transform: scaleX(0); transition: transform .3s var(--ease); }
+.tabs button[aria-selected="true"]::after { transform: scaleX(1); }
+.tabbox { border: 1px solid var(--line); border-top: 0; background: #0a0b0e; }
+.tp { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 520px; }
+.tp[hidden] { display: none; }
+.tp-media { position: relative; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; padding-top: 48px; background: radial-gradient(90% 70% at 50% 0%, #1b2029 0%, #0e1015 55%, #0a0b0e 100%); border-right: 1px solid var(--line); }
+.tp-media .vid { display: block; height: auto; border: 1px solid rgba(255, 255, 255, .14); background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); }
+.tp-media.phone .vid { width: 300px; border-radius: 34px 34px 0 0; border-bottom: 0; }
+.tp-media.win .vid { width: 400px; border-radius: 16px 16px 0 0; border-bottom: 0; }
+.tp-media::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(rgba(10, 11, 14, 0), #0a0b0e); pointer-events: none; }
+.tp-body { display: flex; flex-direction: column; justify-content: space-between; }
+.tp-txt { padding: clamp(32px, 4vw, 56px); }
+.tp-txt h3 { margin: 0; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.tp-txt p { margin: 12px 0 26px; color: var(--t2); font-size: 16px; line-height: 1.75; max-width: 440px; }
+.btn-w { background: #f4f5f6; color: #050608; border-radius: 10px; min-height: 44px; padding: 0 22px; font-size: 15px; font-weight: 600; }
+.btn-w:hover { background: #fff; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; flex-direction: column; gap: 2px; padding: 18px clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); }
+.rows b { font-size: 16px; font-weight: 600; }
+.rows span { font-size: 14px; color: var(--t2); }
+.tp.in-sw { animation: tpIn .45s var(--ease) both; }
+@keyframes tpIn { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+
+/* 從 0 學、福利、數字、社群：細線分格，不放彩色方塊 */
+.soon-note { color: var(--t3) !important; font-size: 14px !important; margin: 0 0 6px !important; }
+.trio { gap: 0; border: 1px solid var(--line); border-radius: 0; margin-top: 0; border-top: 0; }
+.tile { border-radius: 0; border: 0; background: none; }
+.tile + .tile { border-left: 1px solid var(--line); }
+.tile .tn { color: var(--t3); }
+.card.wide { border-radius: 0; background: #0a0b0e; }
+.gift-grid { gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.gift-card { border-radius: 0 !important; background: #0a0b0e; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+@media (hover: hover) { .gift-card:hover { transform: none; background: #0f1115; } }
+.gi, .gi.pdf, .gi.vid, .gi.ox { background: none; border: 1px solid var(--line2); color: var(--t1); }
+.nums .head.c { margin-bottom: 40px; }
+.num-row { border-bottom: 1px solid var(--line); }
+.num { padding-bottom: 28px; }
+.teaser-card .edge, .join-card .edge, .event .edge { display: none; }
+.outro::before { opacity: .5; }
+
+@media (max-width: 760px) {
+  .sec h2 { font-size: clamp(26px, 7.4vw, 32px); }
+  .tabs { justify-content: flex-start; gap: 22px; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); }
+  .tabs button { font-size: 15px; padding-bottom: 12px; }
+  .tabbox { margin-inline: calc(var(--pad) * -1 + 4px); }
+  .tp { grid-template-columns: 1fr; min-height: 0; }
+  .tp-media { height: 340px; padding-top: 26px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .tp-media.phone .vid { width: 210px; border-radius: 26px 26px 0 0; }
+  .tp-media.win .vid { width: 290px; border-radius: 14px 14px 0 0; }
+  .tp-txt { padding: 22px 20px 24px; }
+  .tp-txt h3 { font-size: 20px; }
+  .tp-txt p { font-size: 14.5px; margin: 8px 0 18px; }
+  .rows li { padding: 14px 20px; }
+  .rows b { font-size: 15px; }
+  .rows span { font-size: 13px; }
+  .num-row { grid-template-columns: 1fr 1fr; }
+  .num { padding: 22px 14px 20px 0; border-bottom: 1px solid var(--line); }
+  .num:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
+  .num:nth-child(odd) { border-left: 0; padding-left: 2px; }
+  .num:nth-last-child(-n+2) { border-bottom: 0; }
+  .num b { font-size: 36px; }
+  .num span { font-size: 12.5px; }
+  .gift-card { padding: 16px 14px; }
+  .trio { border-top: 1px solid var(--line); margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .tp.in-sw { animation: none; } }
+
+/* 首屏：加入 LINE 官方、加入社群 */
+.soc { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.soc-b { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: var(--t1); text-decoration: none; background: rgba(255, 255, 255, .05); border: 1px solid var(--line2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color .25s ease, border-color .25s ease; }
+.soc-b svg { width: 19px; height: 19px; }
+.soc-b.line svg { color: #06c755; }
+.soc-b.dc svg { color: #7d8bff; }
+.soc-b:hover { background: rgba(255, 255, 255, .1); }
+.soc-b:active { transform: scale(.97); }
+@media (max-width: 760px) { .soc { width: 100%; max-width: 300px; margin-top: 12px; } .soc-b { flex: 1; justify-content: center; padding: 0 10px; font-size: 13.5px; } }
+
+/* ===== 12/10 第三版：K 線之城（永盛：粉粉藍藍不要、按鈕廉價、小欄位藍框不要）=====
+   底色純黑，顏色只從背景那座城來；按鈕全站只有白色實心一種，會員是香檳金細框；首屏拿掉六張小卡。 */
+html { background: #000; }
+#city { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; display: block; background: #000; }
+html[data-city="off"] #city { display: none; }
+html[data-city="on"] .tint { display: none; }
+
+/* 大景：每章開頭一整屏，只有大標題，字放在上半部（天空是黑的），下半部留給城 */
+.scene { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; }
+.hero { padding-top: 0; }
+.hero .scene { padding-top: clamp(124px, 17vh, 190px); }
+.hero h1, .scene h2 { text-shadow: 0 2px 30px rgba(0, 0, 0, .7); }
+/* 12/10 永盛：「g 被裁到了」。漸層字只畫在字框裡，g 的尾巴掉到框外就被切掉 → 下面多留一段再用負邊距收回來，版面不變 */
+.hero h1 { padding-bottom: .26em; margin-bottom: -.2em; }
+.scene h2.grad, .sec h2.grad { padding-bottom: .16em; margin-bottom: -.16em; }
+.hero-sub, .scene .lede { color: #c3c7ce; text-shadow: 0 1px 16px rgba(0, 0, 0, .8); }
+.grad { background: linear-gradient(180deg, #fff 0%, #fff 50%, #c5cad2 100%); -webkit-background-clip: text; background-clip: text; }
+.sec.has-scene { padding-top: 0; }
+.sec.has-scene::before { display: none; }
+.sec .scene { padding-top: clamp(104px, 17vh, 180px); }
+.sec .scene .head { margin-bottom: 0; }
+.hero .stage.eco { margin-top: 0; }
+.chips, .orbit, .halo { display: none !important; }
+
+/* 按鈕：白色實心、圓角方形、沒有漸層和光暈 */
+.btn { background: #fff; color: #000; border-radius: 14px; min-height: 50px; padding: 0 26px; font-size: 16px; font-weight: 600; letter-spacing: .01em; box-shadow: none; transition: background-color .2s ease, transform .2s var(--ease); }
+.btn:hover { background: #e6e8eb; }
+.btn-s { min-height: 36px; padding: 0 15px; font-size: 14px; border-radius: 10px; }
+.btn-l { min-height: 54px; padding: 0 32px; font-size: 17px; }
+.btn-w { background: #fff; color: #000; border-radius: 12px; }
+.btn-gold { background: #e9d2a2; color: #17100a; box-shadow: none; }
+.btn-gold:hover { background: #f2dfb6; }
+.btn-ghost { background: rgba(0, 0, 0, .45); color: #ecd6a6; box-shadow: 0 0 0 1px rgba(233, 210, 162, .55) inset; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.btn-ghost:hover { background: rgba(233, 210, 162, .12); }
+html[data-mode="member"] .btn:not(.btn-gold) { background: rgba(0, 0, 0, .45); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22) inset; }
+.hero .cta { gap: 12px; }
+/* LINE、社群：不做成按鈕，兩個文字連結 */
+.soc { gap: 26px; margin-top: 22px; }
+.soc-b { min-height: 40px; padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 14.5px; font-weight: 500; color: #e3e5e9; text-shadow: 0 1px 14px rgba(0, 0, 0, .8); }
+.soc-b:hover { background: none; color: #fff; }
+.soc-b svg { width: 18px; height: 18px; }
+/* 上方列：切換鈕和進度線都改白色 */
+.mode { background: rgba(0, 0, 0, .5); border-color: rgba(255, 255, 255, .14); }
+.mode-thumb, .mode.to-free .mode-thumb { background: #fff; box-shadow: none; }
+html[data-mode="member"] .mode-thumb, .mode.to-member .mode-thumb { background: #e9d2a2; box-shadow: none; }
+.mode button[aria-pressed="true"], .mode.to-free button[data-mode-go="free"] { color: #000; }
+html[data-mode="member"] .mode button[aria-pressed="true"], .mode.to-member button[data-mode-go="member"] { color: #17100a; }
+.mode.to-member button[data-mode-go="free"], .mode.to-free button[data-mode-go="member"] { color: var(--t2); }
+.prog { background: #fff; box-shadow: none; opacity: .85; }
+html[data-mode="member"] .prog { background: #e9d2a2; }
+.nav.solid, html.menu-open .nav { background: rgba(0, 0, 0, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+@media (max-width: 760px) {
+  .hero .scene { padding-top: calc(112px + env(safe-area-inset-top)); }
+  .hero .cta { flex-direction: row; flex-wrap: nowrap; gap: 10px; max-width: 342px; }
+  .hero .cta .btn { flex: 1; width: auto; min-height: 50px; padding: 0 8px; font-size: 15px; }
+  .soc { width: auto; max-width: none; gap: 24px; margin-top: 16px; }
+  .soc-b { flex: none; padding: 0; font-size: 14px; }
+  .sec .scene { padding-top: calc(108px + env(safe-area-inset-top)); }
+  .eco .par { width: 84%; }
+  .hero .stage.eco { padding-bottom: 8px; }
+}
+
+/* ===== 12/10 首屏「7 天交易訓練」預告（永盛：首頁要大大的做預告；12/15（二）18:00 後自動消失）=====
+   放在首屏最下面、巨大水晶的腳邊：黑底、香檳金細線、金色實心按鈕（會員的東西都用金）。不用毛玻璃，背景那座城才不會卡。 */
 .t7-over [data-t7] { display: none !important; }
-.t7 { display: flex; flex-direction: column; width: 100%; max-width: 460px; margin-top: 26px; padding: 18px 18px 16px; border-radius: 22px; text-align: left; text-decoration: none; color: var(--t1); background: rgba(5, 6, 8, .82); box-shadow: 0 0 0 1px rgba(233, 210, 162, .5) inset, 0 18px 50px rgba(0, 0, 0, .55); }
+.hero .scene { gap: 22px; }
+.t7 { display: flex; flex-direction: column; width: calc(100% - var(--pad) * 2); max-width: 460px; margin: auto 0 calc(18px + env(safe-area-inset-bottom)); padding: 18px 18px 16px; border-radius: 22px; text-align: left; text-decoration: none; color: var(--t1); background: rgba(5, 6, 8, .82); box-shadow: 0 0 0 1px rgba(233, 210, 162, .5) inset, 0 18px 50px rgba(0, 0, 0, .55); }
 /* 12/10 永盛手機截圖：這一排在 iPhone 上被擠成兩行（「聽」掉到下一行）→ 字跟著螢幕寬度縮一點、兩段都不准從中間斷，真的放不下就整段換到下一行 */
 .t7-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; font-size: clamp(11px, 3vw, 12.5px); color: #c3c7ce; }
 .t7-top > * { white-space: nowrap; }
@@ -856,3 +1019,43 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 .t7-go svg { width: 16px; height: 16px; }
 .t7:hover .t7-go, .t7:active .t7-go { background: #f2dfb6; }
 html[data-mode="member"] .t7 { background: rgba(14, 3, 6, .84); }
+/* 手機瀏覽器扣掉上下列，實際只剩六百多高：卡片收緊一點，「立即報名」才會留在第一屏裡 */
+@media (max-height: 760px) and (max-width: 760px) {
+  .hero .scene { gap: 14px; }
+  .t7 { padding: 14px 16px 14px; margin-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .t7-h { margin-top: 5px; font-size: 28px; }
+  .t7-days { margin-top: 10px; }
+  .t7-days i { padding: 9px 0 8px; }
+  .t7-note { margin-top: 9px; font-size: 13px; line-height: 1.5; }
+  .t7-go { min-height: 46px; margin-top: 11px; }
+}
+
+/* ===== 12/10 第六版：首屏的立方體（永盛：第一頁中間要有一顆比例正常、會轉、可以互動的立方體，每一面都是我的東西）=====
+   立方體畫在背景裡；.cube 只是幫它留位置、接手指（背景會把立方體對到這一格），.cube-cap 是下面那顆跟著正面換字的按鈕。
+   背景沒開（舊手機）就兩個都不顯示，首屏照舊放實機畫面。 */
+.cube, .cube-cap { display: none; }
+html[data-city="on"] .hero:not(.hero-m) .cube { display: block; flex: none; width: min(100% - 48px, 340px); height: clamp(190px, 100vh - 440px, 300px); height: clamp(190px, 100svh - 440px, 300px); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+.cube:active { cursor: grabbing; }
+.cube:focus-visible { outline: 1px solid rgba(255, 255, 255, .35); outline-offset: -8px; border-radius: 20px; }
+html[data-city="on"] .hero:not(.hero-m) .cube-cap { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; max-width: calc(100% - var(--pad) * 2); margin-top: -4px; padding: 0 15px 0 18px; border-radius: 999px; font-size: 14px; white-space: nowrap; text-decoration: none; color: #c3c7ce; background: rgba(0, 0, 0, .55); box-shadow: 0 0 0 1px rgba(255, 255, 255, .16) inset; transition: background-color .2s ease, opacity .3s ease; }
+.cube-cap.off { opacity: 0; pointer-events: none; }
+.cube-cap:hover { background: rgba(255, 255, 255, .08); }
+.cube-cap b { font-weight: 600; color: #fff; }
+.cube-cap span { overflow: hidden; text-overflow: ellipsis; }
+.cube-cap svg { flex: none; width: 14px; height: 14px; color: #fff; }
+.cube-cap.gold { color: #e9d2a2; box-shadow: 0 0 0 1px rgba(233, 210, 162, .6) inset; }
+.cube-cap.gold svg { color: #e9d2a2; }
+/* 12/10 永盛：「中間那個現在不用」→ 立方體先收起來（city.js 設 data-cube="off"），首屏中間就是 7 天預告卡 */
+html[data-cube="off"] .hero:not(.hero-m) .cube, html[data-cube="off"] .hero:not(.hero-m) .cube-cap { display: none; }
+html[data-city="on"] .hero:not(.hero-m) .stage.eco { display: none; }
+/* 永盛：內容卡片出來的時候背景不要整個黑掉 → 卡片改成半透明的黑，後面的城還看得到（不用毛玻璃，背景才不會卡） */
+html[data-city="on"] .tabbox, html[data-city="on"] .card.wide, html[data-city="on"] .gift-card, html[data-city="on"] .perks, html[data-city="on"] .gallery figure { background: rgba(6, 7, 10, .62); }
+
+/* 12/11 永盛手機截圖：「也空太大個了吧」→ 首屏 7 天卡直接接在按鈕下面（不再被推到螢幕最底）；
+   每章開頭那一屏不再佔滿整個螢幕，大標題下面留一小段看得到城就接內容 */
+html[data-city="on"] .hero .scene { min-height: 0; padding-bottom: 34px; }
+html[data-city="on"] .hero .t7 { margin: 6px 0 0; }
+html[data-city="on"] .sec .scene { min-height: 46vh; min-height: 46svh; }
+/* 12/11 永盛：大標題和下面內容中間、7 天卡下面還是空一大段，「比例非常不協調」→ 每章開頭不留整屏，標題上下只留一般段落的間距 */
+html[data-city="on"] .sec .scene { min-height: 0; padding-top: 64px; padding-bottom: 30px; }
+html[data-city="on"] .hero .scene { padding-bottom: 8px; }

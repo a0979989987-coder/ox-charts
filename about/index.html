@@ -13,6 +13,7 @@
 <link rel="preload" as="image" href="/about/media/draw.webp">
 <link rel="stylesheet" href="/about/about.css">
 <script src="/about/about.js"></script>
+<script src="/about/city.js" defer></script>
 </head>
 <body>
 
@@ -48,11 +49,12 @@
 </svg>
 
 
-<!-- 背景：藍（免費）和酒紅（會員）兩層底色互相淡入淡出，粒子畫在上面 -->
+<!-- 背景：藍（免費）和酒紅（會員）兩層底色互相淡入淡出 -->
 <div class="tint" aria-hidden="true"><i class="t-free"></i><i class="t-member"></i></div>
+<!-- 12/10 背景第三版：K 線之城（city.js 用顯示卡即時算光）。不支援的手機就只看到上面那層底色 -->
+<canvas id="city" aria-hidden="true"></canvas>
 <!-- 切換版本的轉場：從按的那顆按鈕往外擴散成一個圓，蓋滿畫面再退掉 -->
 <div class="wipe" id="wipe" aria-hidden="true"><b></b></div>
-<canvas id="flow" aria-hidden="true"></canvas>
 <span id="top-sentinel" aria-hidden="true"></span>
 
 <header class="nav" id="nav">
@@ -89,22 +91,33 @@
 <main id="top">
 
 <!-- ① 首屏（免費）：圖表在中間但不搶，旁邊浮著 OX 裡其他東西，用光線連到中間——一眼知道這是交易的地方 -->
-<section class="hero" data-only="free" data-scene="hero">
+<section class="hero" data-only="free">
+  <div class="scene">
   <div class="wrap hero-copy">
     <h1 class="grad" data-rv>OX Trading</h1>
-    <p class="hero-sub" data-rv style="--d:.14s">學交易、練交易、一起交易，都在這裡</p>
+    <p class="hero-sub" data-rv style="--d:.14s">從第一根 K 線，學到會交易</p>
     <div class="cta" data-rv style="--d:.22s">
       <a class="btn" href="https://oxtrading.app/" rel="noopener">免費打開 OX</a>
       <a class="btn btn-gold btn-ghost" href="#join" data-mode-go="member">加入 OX 會員</a>
     </div>
-    <!-- 12/10 永盛：7 天交易訓練要在首頁大大預告。帶 data-t7 的都是報名入口，12/15（二）18:00 截止後自動消失（時間寫在 about.js 的 T7_END） -->
-    <a class="t7" data-t7 data-rv style="--d:.3s" href="https://oxtrading.app/join/?e=7day&amp;src=site">
-      <span class="t7-top"><b>第 1 場所有人都能聽</b><span>報名到 12/15（二）18:00</span></span>
-      <strong class="t7-h">7 天交易訓練</strong>
-      <span class="t7-days"><i><b>12/13</b>週日</i><i><b>12/15</b>週二</i><i><b>12/17</b>週四</i><i><b>12/19</b>週六</i></span>
-      <span class="t7-note">4 場直播，晚上 9 點，Discord。<br>第 2～4 場、作業、講義是 OX 會員限定。</span>
-      <span class="t7-go">立即報名<svg aria-hidden="true"><use href="#chev"/></svg></span>
-    </a>
+    <!-- 12/10 永盛：首屏就要有加入社群、加入 LINE 官方 -->
+    <div class="soc" data-rv style="--d:.3s">
+      <a class="soc-b line" href="https://lin.ee/pSdJA49" target="_blank" rel="noopener"><svg><use href="#s-line"/></svg>加入 LINE 官方</a>
+      <a class="soc-b dc" href="https://discord.gg/WRhBYPVrcr" target="_blank" rel="noopener"><svg><use href="#s-dc"/></svg>加入社群</a>
+    </div>
+  </div>
+  <!-- 12/10 永盛：首屏中間要有一顆會轉、可以撥的立方體，每一面是 OX 的一樣東西。立方體本身畫在背景（city.js），
+       這裡只是幫它留位置、接手指：左右撥＝轉，點一下＝打開正面那一樣（等於點下面那顆按鈕，按鈕的字和連結由 city.js 跟著正面換） -->
+  <div class="cube" id="cube" role="button" tabindex="0" aria-label="OX 有什麼：左右撥可以轉，點一下看這一面"></div>
+  <a class="cube-cap" id="cube-cap" href="#chart"><b>OX 圖表</b><span>一個網頁，看四個市場</span><svg aria-hidden="true"><use href="#chev"/></svg></a>
+  <!-- 12/10 永盛：7 天交易訓練要在首頁大大預告。帶 data-t7 的都是報名入口，12/15（二）18:00 截止後自動消失（時間寫在 about.js 的 T7_END） -->
+  <a class="t7" data-t7 data-rv style="--d:.38s" href="https://oxtrading.app/join/?e=7day&amp;src=site">
+    <span class="t7-top"><b>第 1 場所有人都能聽</b><span>報名到 12/15（二）18:00</span></span>
+    <strong class="t7-h">7 天交易訓練</strong>
+    <span class="t7-days"><i><b>12/13</b>週日</i><i><b>12/15</b>週二</i><i><b>12/17</b>週四</i><i><b>12/19</b>週六</i></span>
+    <span class="t7-note">4 場直播，晚上 9 點，Discord。<br>第 2～4 場、作業、講義是 OX 會員限定。</span>
+    <span class="t7-go">立即報名<svg aria-hidden="true"><use href="#chev"/></svg></span>
+  </a>
   </div>
   <div class="stage eco">
     <div class="halo" aria-hidden="true"></div>
@@ -138,7 +151,8 @@
 </section>
 
 <!-- ① 首屏（會員）：酒紅＋金 -->
-<section class="hero hero-m" data-only="member" data-scene="mhero">
+<section class="hero hero-m" data-only="member">
+  <div class="scene">
   <div class="wrap hero-copy">
     <p class="crest" data-rv><svg class="oxl"><use href="#oxlogo"/></svg>OX MEMBER</p>
     <h1 class="grad" data-rv style="--d:.06s">OX 會員</h1>
@@ -147,14 +161,15 @@
       <a class="btn btn-gold" href="#join">看怎麼加入</a>
       <a class="lnk" href="#m-learn">會員區有什麼<svg><use href="#chev"/></svg></a>
     </div>
-    <!-- 12/10 永盛：7 天交易訓練要在首頁大大預告。帶 data-t7 的都是報名入口，12/15（二）18:00 截止後自動消失（時間寫在 about.js 的 T7_END） -->
-    <a class="t7" data-t7 data-rv style="--d:.3s" href="https://oxtrading.app/join/?e=7day&amp;src=site">
-      <span class="t7-top"><b>第 1 場所有人都能聽</b><span>報名到 12/15（二）18:00</span></span>
-      <strong class="t7-h">7 天交易訓練</strong>
-      <span class="t7-days"><i><b>12/13</b>週日</i><i><b>12/15</b>週二</i><i><b>12/17</b>週四</i><i><b>12/19</b>週六</i></span>
-      <span class="t7-note">4 場直播，晚上 9 點，Discord。<br>第 2～4 場、作業、講義是 OX 會員限定。</span>
-      <span class="t7-go">立即報名<svg aria-hidden="true"><use href="#chev"/></svg></span>
-    </a>
+  </div>
+  <!-- 12/10 永盛：7 天交易訓練要在首頁大大預告。帶 data-t7 的都是報名入口，12/15（二）18:00 截止後自動消失（時間寫在 about.js 的 T7_END） -->
+  <a class="t7" data-t7 data-rv style="--d:.38s" href="https://oxtrading.app/join/?e=7day&amp;src=site">
+    <span class="t7-top"><b>第 1 場所有人都能聽</b><span>報名到 12/15（二）18:00</span></span>
+    <strong class="t7-h">7 天交易訓練</strong>
+    <span class="t7-days"><i><b>12/13</b>週日</i><i><b>12/15</b>週二</i><i><b>12/17</b>週四</i><i><b>12/19</b>週六</i></span>
+    <span class="t7-note">4 場直播，晚上 9 點，Discord。<br>第 2～4 場、作業、講義是 OX 會員限定。</span>
+    <span class="t7-go">立即報名<svg aria-hidden="true"><use href="#chev"/></svg></span>
+  </a>
   </div>
   <div class="stage eco">
     <div class="halo" aria-hidden="true"></div>
@@ -183,144 +198,115 @@
   </div>
 </section>
 
-<!-- ② OX 圖表 -->
-<section class="sec feature solo" id="chart" data-only="free" data-scene="chart">
+<!-- ② 功能：五個功能收成一塊分頁卡（12/10 永盛：粒子廉價、學 Bitget 往下滑的段落）。每個分頁有自己的 id，選單和首屏小卡連 #ai 這種網址會直接切到那一頁 -->
+<section class="sec has-scene" id="features" data-only="free">
   <div class="wrap">
-    <div class="head solo-head">
-      <p class="eyebrow" data-rv><b>01</b>OX 圖表</p>
-      <h2 class="grad" data-rv style="--d:.05s">一個網頁，<br>看四個市場。</h2>
-      <p class="lede" data-rv style="--d:.1s">加密、台股、美股、外匯黃金都在同一排分頁。操作習慣跟 TradingView 差不多，不用下載，登入後手機和電腦自動同步。</p>
-      <a class="lnk" data-rv style="--d:.14s" href="https://oxtrading.app/" rel="noopener">打開 OX 圖表<svg><use href="#chev"/></svg></a>
+    <!-- 大景：這一屏只有大標題，背景全亮；下面的分頁卡上來，背景自己退暗 -->
+    <div class="scene">
+    <div class="head c">
+      <h2 data-rv>學交易要的，<br>都在一個網頁裡。</h2>
+      <p class="lede" data-rv style="--d:.06s">看盤、問 AI、闖關、跟大家一起看，全部免費。</p>
     </div>
-    <div class="minis row3">
-      <div class="mini" data-rv style="--d:.12s"><svg class="fi"><use href="#i-ind"/></svg><div><h3>111 個內建指標</h3><p>常用的都有，也能貼 TradingView 的 Pine 腳本。</p></div></div>
-      <div class="mini" data-rv style="--d:.16s"><svg class="fi"><use href="#i-draw"/></svg><div><h3>92 種畫圖工具</h3><p>趨勢線、斐波那契、多空部位，手機上也畫得了。</p></div></div>
-      <div class="mini" data-rv style="--d:.2s"><svg class="fi"><use href="#i-replay"/></svg><div><h3>K 線重播</h3><p>挑過去的一天，一根一根播，邊播邊模擬下單。</p></div></div>
     </div>
-    <div class="bento" data-rv>
-      <article class="card">
-        <div class="card-txt"><p class="tag">觀察清單</p><h3>從 TradingView 搬過來</h3><p>截圖或貼上文字就能匯入，手機電腦同一份清單。</p></div>
-        <div class="phone-peek"><img src="/about/img/watch.webp" width="720" height="1403" alt="OX 圖表手機版的觀察清單" loading="lazy" decoding="async"></div>
-      </article>
-      <article class="card">
-        <div class="card-txt"><p class="tag">市場</p><h3>打開就有的市場工具</h3><p>大師持倉、型態搜尋器、恐懼貪婪指數，加密台股美股都能切。</p></div>
-        <div class="phone-peek"><img src="/about/img/tools.webp" width="720" height="1403" alt="OX 圖表手機版的市場頁" loading="lazy" decoding="async"></div>
-      </article>
-      <article class="card">
-        <div class="card-txt"><p class="tag">快訊</p><h3>碰到條件就通知你</h3><p>價格或指標碰到你設的條件，就跳通知，電腦手機都收得到。</p></div>
-        <div class="phone-peek"><img src="/about/img/chart-phone.webp" width="780" height="1688" alt="OX 圖表手機版圖表畫面" loading="lazy" decoding="async"></div>
-      </article>
+    <div class="tabs" role="tablist" aria-label="OX 的功能" data-rv>
+      <button type="button" role="tab" id="t-chart" aria-controls="chart" aria-selected="true">OX 圖表</button>
+      <button type="button" role="tab" id="t-ai" aria-controls="ai" aria-selected="false" tabindex="-1">OX AI</button>
+      <button type="button" role="tab" id="t-quest" aria-controls="quest" aria-selected="false" tabindex="-1">交易闖關</button>
+      <button type="button" role="tab" id="t-plaza" aria-controls="plaza" aria-selected="false" tabindex="-1">廣場</button>
+      <button type="button" role="tab" id="t-board" aria-controls="board" aria-selected="false" tabindex="-1">型態畫板</button>
     </div>
-  </div>
-</section>
+    <div class="tabbox" data-rv style="--d:.06s">
 
-<!-- ③ OX AI -->
-<section class="sec feature flip" id="ai" data-only="free" data-scene="ai">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="ft">
-      <div class="ft-media" data-rv>
-        <div class="dev dev-phone sweep">
-          <video class="vid" data-src="/about/media/ai.mp4" poster="/about/media/ai.webp" width="600" height="1298" autoplay muted loop playsinline preload="none" aria-label="操作畫面：AI 畫圖分析把線一條一條畫到圖上"></video>
-          <span class="edge" aria-hidden="true"><i></i></span>
+      <div class="tp" id="chart" role="tabpanel" aria-labelledby="t-chart">
+        <div class="tp-media phone"><video class="vid" data-src="/about/media/chart.mp4" poster="/about/media/chart.webp" width="600" height="1298" autoplay muted loop playsinline preload="none" aria-label="實機操作：手機上左右拖動 K 線"></video></div>
+        <div class="tp-body">
+          <div class="tp-txt">
+            <h3>一個網頁，看四個市場</h3>
+            <p>加密、台股、美股、外匯黃金一排分頁切換。不用下載，手機電腦自動同步。</p>
+            <a class="btn btn-w" href="https://oxtrading.app/" rel="noopener">打開 OX 圖表</a>
+          </div>
+          <ul class="rows">
+            <li><b>111 個內建指標</b><span>也能貼 TradingView 的 Pine 腳本</span></li>
+            <li><b>92 種畫圖工具</b><span>趨勢線、斐波那契、多空部位</span></li>
+            <li><b>K 線重播</b><span>挑過去的一天，一根一根播</span></li>
+          </ul>
         </div>
       </div>
-      <div class="ft-copy">
-        <p class="eyebrow" data-rv><b>02</b>OX AI</p>
-        <h2 class="grad" data-rv style="--d:.05s">看不懂的圖，<br>叫 AI 畫給你看。</h2>
-        <p class="lede" data-rv style="--d:.1s">按圖表上的星星，選一種分析方式。AI 把支撐、壓力、趨勢線一條一條畫上去，旁邊寫清楚每條線為什麼在那裡。</p>
-        <div class="minis">
-      <div class="mini" data-rv style="--d:.12s"><svg class="fi"><use href="#i-ai"/></svg><div><h3>21 種分析方式</h3><p>支撐壓力、趨勢線、SMC、斐波那契、OX 結構，常用的放前面。</p></div></div>
-      <div class="mini" data-rv style="--d:.16s"><svg class="fi"><use href="#i-card"/></svg><div><h3>解盤做成圖卡</h3><p>結果可以改字，存成圖片，或發到廣場。</p></div></div>
-      <div class="mini" data-rv style="--d:.2s"><svg class="fi"><use href="#i-ox"/></svg><div><h3>登入就能用</h3><p>每天有免費次數，台灣時間 0 點重新算。</p></div></div>
-        </div>
-        <a class="lnk" data-rv style="--d:.22s" href="https://oxtrading.app/" rel="noopener">打開 OX AI<svg><use href="#chev"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ④ 交易闖關＋帳戶生存戰 -->
-<section class="sec feature" id="quest" data-only="free" data-scene="quest">
-  <div class="wrap">
-    <div class="ft">
-      <div class="ft-media" data-rv>
-        <div class="dev dev-win sweep">
-          <video class="vid" data-src="/about/media/quest.mp4" poster="/about/media/quest.webp" width="600" height="804" autoplay muted loop playsinline preload="none" aria-label="實機操作：交易闖關第 1 關，點出頂在哪一根，答對了"></video>
-          <span class="edge" aria-hidden="true"><i></i></span>
+      <div class="tp" id="ai" role="tabpanel" aria-labelledby="t-ai" hidden>
+        <div class="tp-media phone"><video class="vid" data-src="/about/media/ai.mp4" poster="/about/media/ai.webp" width="600" height="1298" autoplay muted loop playsinline preload="none" aria-label="實機操作：AI 畫圖分析把線一條一條畫到圖上"></video></div>
+        <div class="tp-body">
+          <div class="tp-txt">
+            <h3>看不懂的圖，叫 AI 畫給你看</h3>
+            <p>選一種分析方式，AI 把支撐、壓力、趨勢線一條條畫上去，旁邊寫清楚為什麼。</p>
+            <a class="btn btn-w" href="https://oxtrading.app/" rel="noopener">打開 OX AI</a>
+          </div>
+          <ul class="rows">
+            <li><b>21 種分析方式</b><span>支撐壓力、SMC、斐波那契、OX 結構</span></li>
+            <li><b>做成圖卡</b><span>可以改字、存圖、發到廣場</span></li>
+            <li><b>登入就能用</b><span>每天有免費次數</span></li>
+          </ul>
         </div>
       </div>
-      <div class="ft-copy">
-        <p class="eyebrow" data-rv><b>03</b>交易闖關</p>
-        <h2 class="grad" data-rv style="--d:.05s">用真的行情，<br>考你自己。</h2>
-        <p class="lede" data-rv style="--d:.1s">每一題都是一段真實的歷史 K 線。點一根、按確定，馬上知道對不對，答錯會告訴你該看哪一根。</p>
-        <div class="minis">
-      <div class="mini" data-rv style="--d:.12s"><svg class="fi"><use href="#i-map"/></svg><div><h3>第一門：結構怎麼畫</h3><p>8 關，每關 5 題，從頂在哪一路考到重播魔王關。</p></div></div>
-      <div class="mini" data-rv style="--d:.16s"><svg class="fi"><use href="#i-gift"/></svg><div><h3>過關拿點數</h3><p>過一關 +100 點，全對再 +50。</p></div></div>
-          <div class="mini soon" data-rv style="--d:.2s"><svg class="fi"><use href="#i-shield"/></svg><div><h3>第二門：帳戶生存戰<span class="pill">準備中</span></h3><p>全倉怎麼控風險，用玩的練。</p></div></div>
-        </div>
-        <a class="lnk" data-rv style="--d:.22s" href="https://oxtrading.app/?quest" rel="noopener">開始闖關<svg><use href="#chev"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ⑤ 廣場＋猜漲跌 -->
-<section class="sec feature flip" id="plaza" data-only="free" data-scene="plaza">
-  <div class="wrap">
-    <div class="ft">
-      <div class="ft-media" data-rv>
-        <div class="dev dev-win sweep">
-          <video class="vid" data-src="/about/media/plaza.mp4" poster="/about/media/plaza.webp" width="600" height="726" autoplay muted loop playsinline preload="none" aria-label="實機操作：廣場的猜漲跌，切換 15 分到 1 天"></video>
-          <span class="edge" aria-hidden="true"><i></i></span>
+      <div class="tp" id="quest" role="tabpanel" aria-labelledby="t-quest" hidden>
+        <div class="tp-media win"><video class="vid" data-src="/about/media/quest.mp4" poster="/about/media/quest.webp" width="600" height="804" autoplay muted loop playsinline preload="none" aria-label="實機操作：交易闖關第 1 關，點出頂在哪一根，答對了"></video></div>
+        <div class="tp-body">
+          <div class="tp-txt">
+            <h3>用真的行情，考你自己</h3>
+            <p>每一題都是一段真實的歷史 K 線。點一根就知道對不對，答錯會告訴你該看哪一根。</p>
+            <a class="btn btn-w" href="https://oxtrading.app/?quest" rel="noopener">開始闖關</a>
+          </div>
+          <ul class="rows">
+            <li><b>第一門：結構怎麼畫</b><span>8 關，每關 5 題</span></li>
+            <li><b>過關拿點數</b><span>過一關 +100，全對再 +50</span></li>
+            <li><b>第二門：帳戶生存戰</b><span>準備中</span></li>
+          </ul>
         </div>
       </div>
-      <div class="ft-copy">
-        <p class="eyebrow" data-rv><b>04</b>廣場</p>
-        <h2 class="grad" data-rv style="--d:.05s">看盤的時候，<br>旁邊有人。</h2>
-        <p class="lede" data-rv style="--d:.1s">大廳可以聊天，分析區可以發自己的圖。看到別人畫得好，一鍵把他的線複製到你的圖上。</p>
-        <div class="minis">
-      <div class="mini" data-rv style="--d:.12s"><svg class="fi"><use href="#i-vote"/></svg><div><h3>猜漲跌</h3><p>用 OX 點數押看漲或看跌，15 分到 1 週都能選。</p></div></div>
-      <div class="mini" data-rv style="--d:.16s"><svg class="fi"><use href="#i-chat"/></svg><div><h3>彈幕</h3><p>大廳的發言會飄在圖表上，可以只飄到某個幣。</p></div></div>
-      <div class="mini" data-rv style="--d:.2s"><svg class="fi"><use href="#i-copy"/></svg><div><h3>每日一題</h3><p>一段真實行情考你，答對 +200 點。</p></div></div>
-        </div>
-        <a class="lnk" data-rv style="--d:.22s" href="https://oxtrading.app/" rel="noopener">去廣場看看<svg><use href="#chev"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ⑥ 型態畫板＋指標 -->
-<section class="sec feature" id="board" data-only="free" data-scene="board">
-  <div class="wrap">
-    <div class="ft">
-      <div class="ft-media" data-rv>
-        <div class="dev dev-win sweep">
-          <video class="vid" data-src="/about/media/board.mp4" poster="/about/media/board.webp" width="640" height="860" autoplay muted loop playsinline preload="none" aria-label="實機操作：在型態畫板畫一個 W，找出長得像的幣"></video>
-          <span class="edge" aria-hidden="true"><i></i></span>
+      <div class="tp" id="plaza" role="tabpanel" aria-labelledby="t-plaza" hidden>
+        <div class="tp-media win"><video class="vid" data-src="/about/media/plaza.mp4" poster="/about/media/plaza.webp" width="600" height="584" autoplay muted loop playsinline preload="none" aria-label="實機操作：廣場的猜漲跌，切換 15 分到 1 天"></video></div>
+        <div class="tp-body">
+          <div class="tp-txt">
+            <h3>看盤的時候，旁邊有人</h3>
+            <p>大廳可以聊天，分析區可以發自己的圖。看到別人畫得好，一鍵複製到你的圖上。</p>
+            <a class="btn btn-w" href="https://oxtrading.app/" rel="noopener">去廣場看看</a>
+          </div>
+          <ul class="rows">
+            <li><b>猜漲跌</b><span>用 OX 點數押，15 分到 1 週</span></li>
+            <li><b>彈幕</b><span>大廳的發言會飄在圖表上</span></li>
+            <li><b>每日一題</b><span>答對 +200 點</span></li>
+          </ul>
         </div>
       </div>
-      <div class="ft-copy">
-        <p class="eyebrow" data-rv><b>05</b>型態畫板</p>
-        <h2 class="grad" data-rv style="--d:.05s">畫一筆，<br>找出長得像的。</h2>
-        <p class="lede" data-rv style="--d:.1s">在畫板上用手指或滑鼠畫一個 W、一個 M，或一路往上的線，OX 會把現在長得像的幣和股票找出來，照像不像排好。</p>
-        <div class="minis">
-      <div class="mini" data-rv style="--d:.12s"><svg class="fi"><use href="#i-pen"/></svg><div><h3>51 種型態</h3><p>雙底、頭肩、杯柄、三角收斂，加密台股美股都能找。</p></div></div>
-      <div class="mini" data-rv style="--d:.16s"><svg class="fi"><use href="#i-ox"/></svg><div><h3>OX 原創指標</h3><p>Snsheng 雙極結構、123 進場、平衡價，在技術指標的開發者分頁。</p></div></div>
-      <div class="mini" data-rv style="--d:.2s"><svg class="fi"><use href="#i-code"/></svg><div><h3>Pine 腳本</h3><p>TradingView 的 Pine v5、v6 程式碼貼進來就能跑。</p></div></div>
+
+      <div class="tp" id="board" role="tabpanel" aria-labelledby="t-board" hidden>
+        <div class="tp-media win"><video class="vid" data-src="/about/media/board.mp4" poster="/about/media/board.webp" width="640" height="860" autoplay muted loop playsinline preload="none" aria-label="實機操作：在型態畫板畫一個 W，找出長得像的幣"></video></div>
+        <div class="tp-body">
+          <div class="tp-txt">
+            <h3>畫一筆，找出長得像的</h3>
+            <p>用手指畫一個 W、一個 M，OX 把現在長得像的幣和股票找出來，照像不像排好。</p>
+            <a class="btn btn-w" href="https://oxtrading.app/" rel="noopener">打開型態畫板</a>
+          </div>
+          <ul class="rows">
+            <li><b>51 種型態</b><span>雙底、頭肩、杯柄、三角收斂</span></li>
+            <li><b>OX 原創指標</b><span>雙極結構、123 進場、平衡價</span></li>
+            <li><b>Pine 腳本</b><span>Pine v5、v6 貼進來就能跑</span></li>
+          </ul>
         </div>
-        <a class="lnk" data-rv style="--d:.22s" href="https://oxtrading.app/" rel="noopener">打開型態畫板<svg><use href="#chev"/></svg></a>
       </div>
+
     </div>
   </div>
 </section>
 
 <!-- ⑦ 免費學：從 0 學交易 -->
-<section class="sec" id="learn" data-only="free" data-scene="learn">
+<section class="sec" id="learn" data-only="free">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>06</b>免費學</p>
-      <h2 class="grad" data-rv style="--d:.05s">從第一根 K 線<br class="br-m">學起。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>免費學</p>
+      <h2 data-rv style="--d:.05s">從第一根 K 線<br class="br-m">學起。</h2>
       <p class="lede" data-rv style="--d:.1s">給完全沒碰過交易的人。從下載交易所、入金開始講，倉位和槓桿用血條比喻講清楚。</p>
     </div>
     <article class="card wide" data-rv>
@@ -328,8 +314,9 @@
         <p class="tag">影片</p>
         <h3>從 0 學交易</h3>
         <p>一集講一件事，主角拿 500U 從頭學。看完可以到交易闖關考自己。</p>
-        <!-- 【待補】第 1 集上架的網址，先連 YouTube 頻道 -->
-        <a class="lnk" href="https://www.youtube.com/@snsheng" target="_blank" rel="noopener">看第 1 集<svg><use href="#chev"/></svg></a><span class="todo">待補：影片網址</span>
+        <!-- 第 1 集上架後換成影片網址 -->
+        <p class="soon-note">第 1 集準備上架，先到交易闖關練手感。</p>
+        <a class="lnk" href="https://oxtrading.app/?quest" rel="noopener">去交易闖關<svg><use href="#chev"/></svg></a>
       </div>
       <div class="cover">
         <img src="/about/img/newbie.webp" width="1280" height="720" alt="〈完全不懂交易？入金、倉位、槓桿〉第 1 集封面" loading="lazy" decoding="async">
@@ -345,11 +332,11 @@
 </section>
 
 <!-- ⑦-2 OX 福利（免費）：登入就送（12/10 永盛：給群友的免費資源，要先用 Google 登入） -->
-<section class="sec gift" id="gift" data-only="free" data-scene="gift">
+<section class="sec gift" id="gift" data-only="free">
   <div class="wrap">
-    <div class="head">
+    <div class="head c">
       <p class="eyebrow" data-rv>OX 福利</p>
-      <h2 class="grad" data-rv style="--d:.05s">登入就送，<br class="br-m">全部免費。</h2>
+      <h2 data-rv style="--d:.05s">登入就送，<br class="br-m">全部免費。</h2>
       <p class="lede" data-rv style="--d:.1s">用 Google 登入 OX，就能領這些。不用註冊交易所，也不用付錢。</p>
     </div>
     <div class="gift-grid">
@@ -366,12 +353,12 @@
 </section>
 
 <!-- ⑧ 免費版裡的會員入口：顏色先變紅金，點了就切到會員版 -->
-<section class="sec teaser" id="member" data-only="free" data-scene="teaser">
+<section class="sec teaser" id="member" data-only="free">
   <div class="wrap">
     <a class="teaser-card" href="#join" data-mode-go="member" data-rv>
       <span class="edge" aria-hidden="true"><i></i></span>
       <span class="t-copy">
-        <span class="eyebrow"><b>07</b>OX 會員</span>
+        <span class="eyebrow">OX 會員</span>
         <span class="t-h">完整的雙極交易法，<br>在會員區。</span>
         <span class="t-p">雙極會員系列 12 集、進階教材 6 本、會員指標、Discord 會員頻道、7 天交易訓練。不用月費。</span>
         <span class="btn btn-gold">切到會員看看</span>
@@ -386,13 +373,13 @@
 </section>
 
 <!-- 會員 ① 怎麼加入：所有「加入會員」按鈕都跳到這張卡 -->
-<section class="sec m-sec" id="join" data-only="member" data-scene="mjoin">
+<section class="sec m-sec" id="join" data-only="member">
   <div class="wrap">
     <div class="join-card" data-rv>
       <span class="edge" aria-hidden="true"><i></i></span>
-      <div class="head">
-        <p class="eyebrow"><b>01</b>怎麼加入</p>
-        <h2 class="grad">不用月費，<br class="br-m">三步開通。</h2>
+      <div class="head c">
+        <p class="eyebrow">怎麼加入</p>
+        <h2>不用月費，<br class="br-m">三步開通。</h2>
         <p class="lede">用 OX 的連結開交易所帳號，入金滿 100 USDT，系統會自動幫你開通。</p>
       </div>
       <ol class="steps">
@@ -410,11 +397,11 @@
 </section>
 
 <!-- 會員 ② 教材＋影片：只放封面，不放內頁 -->
-<section class="sec m-sec" id="m-learn" data-only="member" data-scene="mlearn">
+<section class="sec m-sec" id="m-learn" data-only="member">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>02</b>教材和影片</p>
-      <h2 class="grad" data-rv style="--d:.05s">從入門，<br>一路到進階。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>教材和影片</p>
+      <h2 data-rv style="--d:.05s">從入門，<br>一路到進階。</h2>
     </div>
     <div class="gallery">
       <figure class="g-dual" data-rv>
@@ -441,11 +428,11 @@
 </section>
 
 <!-- 會員 ③ 會員指標＋Discord -->
-<section class="sec m-sec" id="m-tools" data-only="member" data-scene="mtools">
+<section class="sec m-sec" id="m-tools" data-only="member">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>03</b>會員指標＋Discord</p>
-      <h2 class="grad" data-rv style="--d:.05s">圖上直接標，<br>有問題直接問。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>會員指標＋Discord</p>
+      <h2 data-rv style="--d:.05s">圖上直接標，<br>有問題直接問。</h2>
     </div>
     <div class="duo">
       <article class="card m-card" data-rv>
@@ -478,11 +465,11 @@
 </section>
 
 <!-- 會員 ④ 7 天交易訓練（12/13 開始）：活動結束後刪掉這一段 -->
-<section class="sec m-sec" id="m-t7" data-only="member" data-scene="mt7">
+<section class="sec m-sec" id="m-t7" data-only="member">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>04</b>7 天交易訓練</p>
-      <h2 class="grad" data-rv style="--d:.05s">4 場直播，<br>跟著做一次。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>7 天交易訓練</p>
+      <h2 data-rv style="--d:.05s">4 場直播，<br>跟著做一次。</h2>
       <p class="lede" data-rv style="--d:.1s">第 1 場所有人都能來聽。第 2～4 場、每天作業和講義是 OX 會員限定。都是晚上 9 點，在 Discord。</p>
     </div>
     <div class="dates" data-rv>
@@ -503,11 +490,11 @@
 </section>
 
 <!-- 會員 ⑤ 免費和會員差在哪 -->
-<section class="sec m-sec" id="m-perks" data-only="member" data-scene="mperks">
+<section class="sec m-sec" id="m-perks" data-only="member">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>05</b>免費和會員差在哪</p>
-      <h2 class="grad" data-rv style="--d:.05s">圖表都免費，<br>會員多一整套教法。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>免費和會員差在哪</p>
+      <h2 data-rv style="--d:.05s">圖表都免費，<br>會員多一整套教法。</h2>
     </div>
     <div class="perks" data-rv>
       <table>
@@ -532,9 +519,9 @@
 </section>
 
 <!-- ⑨ 真實數字：每個都查得到出處（見回報） -->
-<section class="sec nums" id="numbers" data-only="free" data-scene="numbers">
+<section class="sec nums" id="numbers" data-only="free">
   <div class="wrap">
-    <p class="eyebrow" data-rv><b>08</b>OX 裡面有什麼</p>
+    <div class="head c"><h2 data-rv>OX 裡面有什麼</h2></div>
     <div class="num-row">
       <div class="num" data-rv><b data-count="111">111</b><span>內建指標</span></div>
       <div class="num" data-rv style="--d:.05s"><b data-count="92">92</b><span>畫圖工具</span></div>
@@ -547,11 +534,11 @@
 </section>
 
 <!-- ⑩ 社群 -->
-<section class="sec" id="community" data-only="free" data-scene="community">
+<section class="sec" id="community" data-only="free">
   <div class="wrap">
-    <div class="head">
-      <p class="eyebrow" data-rv><b>09</b>社群</p>
-      <h2 class="grad" data-rv style="--d:.05s">一起看盤的地方。</h2>
+    <div class="head c">
+      <p class="eyebrow" data-rv>社群</p>
+      <h2 data-rv style="--d:.05s">一起看盤的地方。</h2>
       <p class="lede" data-rv style="--d:.1s">免費教材先發在 LINE 官方，直播在 Discord。</p>
     </div>
     <div class="links">
@@ -565,11 +552,10 @@
 </section>
 
 <!-- ⑪ 常見問題 -->
-<section class="sec faq" id="faq" data-scene="faq">
+<section class="sec faq" id="faq">
   <div class="wrap faq-grid">
-    <div class="head">
-      <p class="eyebrow" data-rv>常見問題</p>
-      <h2 class="grad" data-rv style="--d:.05s">常見問題</h2>
+    <div class="head c">
+      <h2 data-rv style="--d:.05s">常見問題</h2>
       <p class="lede" data-rv style="--d:.1s">找不到答案，到 LINE 官方問我們。</p>
       <a class="lnk" data-rv style="--d:.14s" href="https://lin.ee/pSdJA49" target="_blank" rel="noopener">LINE 官方<svg><use href="#chev"/></svg></a>
     </div>
@@ -586,11 +572,11 @@
 </section>
 
 <!-- ⑫ 收尾 -->
-<section class="outro" data-scene="outro">
+<section class="outro">
   <div class="wrap">
     <svg class="oxl big" data-rv aria-hidden="true"><use href="#oxlogo"/></svg>
-    <h2 class="grad" data-rv style="--d:.05s" data-only="free">打開網頁，<br class="br-m">就能開始。</h2>
-    <h2 class="grad" data-rv style="--d:.05s" data-only="member">三步開通，<br class="br-m">一起上課。</h2>
+    <h2 data-rv style="--d:.05s" data-only="free">打開網頁，<br class="br-m">就能開始。</h2>
+    <h2 data-rv style="--d:.05s" data-only="member">三步開通，<br class="br-m">一起上課。</h2>
     <div class="cta" data-rv style="--d:.1s">
       <a class="btn" href="https://oxtrading.app/" rel="noopener" data-only="free">免費打開 OX</a>
       <a class="btn btn-gold" href="#join" data-mode-go="member">加入 OX 會員</a>
@@ -602,7 +588,7 @@
 <footer class="foot">
   <div class="wrap">
     <div class="fcols">
-      <div class="fbrand"><a class="brand" href="#top"><svg class="oxl"><use href="#oxlogo"/></svg><b>OX Trading</b></a><p>學交易、練交易、一起交易，都在這裡</p></div>
+      <div class="fbrand"><a class="brand" href="#top"><svg class="oxl"><use href="#oxlogo"/></svg><b>OX Trading</b></a><p>從第一根 K 線，學到會交易</p></div>
       <div><p class="fh">產品</p><a href="https://oxtrading.app/" rel="noopener">OX 圖表</a><a href="#ai">OX AI</a><a href="https://oxtrading.app/?quest" rel="noopener">交易闖關</a><a href="#plaza">廣場</a><a href="#board">型態畫板</a></div>
       <div><p class="fh">學習</p><a href="#learn">從 0 學交易</a><a href="https://oxtrading.app/gift/" rel="noopener">OX 福利（免費）</a><a href="#m-t7" data-mode-go="member">7 天交易訓練</a><a href="#faq">常見問題</a></div>
       <div><p class="fh">會員</p><a href="#join" data-mode-go="member">加入 OX 會員</a><a href="#m-perks" data-mode-go="member">會員權益</a></div>
