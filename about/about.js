@@ -28,6 +28,9 @@
   // 12/11 BingX × OX 合作活動：到 2027/1/10 23:59（台北）。過了活動卡（data-bx）收起來、Bitget 排回前面
   var BX_END = Date.parse('2027-01-10T23:59:59+08:00');
   if (Date.now() >= BX_END) root.classList.add('bx-over');
+  // 12/11 Bitget 12 月新用戶活動：到 2026/12/31 23:59（台北），過了活動卡（data-bg）收起來
+  var BG_END = Date.parse('2026-12-31T23:59:59+08:00');
+  if (Date.now() >= BG_END) root.classList.add('bg-over');
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();

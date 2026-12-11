@@ -102,8 +102,11 @@
     </div>
     <!-- 12/10 永盛：首屏就要有加入社群、加入 LINE 官方 -->
     <div class="soc" data-rv style="--d:.3s">
-      <a class="soc-b line" href="https://lin.ee/pSdJA49" target="_blank" rel="noopener"><svg><use href="#s-line"/></svg>加入 LINE 官方</a>
-      <a class="soc-b dc" href="https://discord.gg/hRuVgWVkGG" target="_blank" rel="noopener"><svg><use href="#s-dc"/></svg>加入社群</a>
+      <!-- 12/11 永盛：「這裡要新增賴社群」→ 三顆：LINE 官方、LINE 社群、Discord（三顆並排放得下，字改短；Discord 不再叫「社群」免得跟 LINE 社群搞混） -->
+      <!-- 12/11 永盛：「這三個幫我最明顯一點，不然看了不會想按」→ 三塊品牌色的大方塊，各寫一句按了有什麼 -->
+      <a class="soc-b line" href="https://lin.ee/pSdJA49" target="_blank" rel="noopener"><svg><use href="#s-line"/></svg><b>LINE 官方</b><small>領免費教材</small></a>
+      <a class="soc-b line2" href="https://line.me/ti/g2/FXj0yahd04U4JecSoC4uPInXiqhLulqdCl54Ag" target="_blank" rel="noopener"><svg><use href="#s-line"/></svg><b>LINE 社群</b><small>一起聊盤</small></a>
+      <a class="soc-b dc" href="https://discord.gg/hRuVgWVkGG" target="_blank" rel="noopener"><svg><use href="#s-dc"/></svg><b>Discord</b><small>直播在這</small></a>
     </div>
   </div>
   <!-- 12/10 永盛：首屏中間要有一顆會轉、可以撥的立方體，每一面是 OX 的一樣東西。立方體本身畫在背景（city.js），
@@ -405,7 +408,8 @@
       <p class="lede">完成 KYC、帳戶有 100 USDT，就是 OX 會員。</p>
     </div>
     <a class="bxp" data-bx data-rv href="https://bingx.com/zh-tc/activity/general/0312286943?themeType=2&amp;ref=QCM2IQ" target="_blank" rel="noopener noreferrer">
-      <img class="bxp-img" src="/about/img/bx-camp.webp" width="300" height="534" alt="BingX × OX Trading 從 0 教你學交易 訓練營陪跑計畫海報" loading="lazy" decoding="async">
+      <!-- 12/11 永盛：「BX 的圖重新設計、塞進這個比例，不然裁切看起來不美觀」→ 不放直式海報，改成跟 Bitget 那張同一種色塊：BingX 藍底＋標誌＋最大的數字 -->
+      <span class="bgp-vis bxv" aria-hidden="true"><img src="/club/bingx-mark-color.png" alt="" width="40" height="40"><small>首次入金最高</small><b>送 20U</b><small>抽 iPhone 18 Pro</small></span>
       <span class="bxp-tx">
         <span class="bxp-tag">BingX × OX 合作活動・到 1/10</span>
         <b>從 0 教你學交易・訓練營陪跑計畫</b>
@@ -414,6 +418,19 @@
         <span class="bxp-li"><i>3</i>交易量抽 iPhone 18 Pro、Apple Watch、GTA 6、100U</span>
         <small>入金 100U 剛好也是 OX 會員的條件。入金後要放 24 小時，規則以 BingX 活動頁為準。</small>
         <span class="bxp-go">到 BingX 報名活動<svg aria-hidden="true"><use href="#out"/></svg></span>
+      </span>
+    </a>
+    <!-- 12/11 永盛：「這個幫我放進去宣傳 bg」→ Bitget 12 月新用戶活動（12/9～12/31，規則照活動頁），data-bg 到 2026/12/31 23:59（台北）自動收（about.js 的 BG_END） -->
+    <a class="bxp bgp" data-bg data-rv href="https://www.bitget.com/zh-TC/events/activities/new/bd19d892683a5a00a2f8c515c4eae9d6?color=dark&amp;languagetype=5&amp;clacCode=BW108GUQ" target="_blank" rel="noopener noreferrer">
+      <span class="bgp-vis" aria-hidden="true"><img src="/club/bitget-mark-color.png" alt="" width="40" height="40"><b>40,000</b><small>福利價換 BTC</small></span>
+      <span class="bxp-tx">
+        <span class="bxp-tag">Bitget 新用戶活動・到 12/31</span>
+        <b>新用戶最多拿 200U，用 40,000 換 BTC</b>
+        <span class="bxp-li"><i>1</i>完成 KYC、入金 200U、合約交易 4,000U，先拿 30U</span>
+        <span class="bxp-li"><i>2</i>合約交易量越多拿越多，最多 200U</span>
+        <span class="bxp-li"><i>3</i>可以換 USDT，或用 40,000 的價格換 BTC</span>
+        <small>只限 12/9 後註冊、完成 KYC 的新用戶。規則以 Bitget 活動頁為準。</small>
+        <span class="bxp-go">到 Bitget 報名活動<svg aria-hidden="true"><use href="#out"/></svg></span>
       </span>
     </a>
     <div class="ex-list" data-rv style="--d:.06s">
@@ -574,6 +591,7 @@
     </div>
     <div class="links">
       <a class="row" data-rv href="https://lin.ee/pSdJA49" target="_blank" rel="noopener"><svg class="si line"><use href="#s-line"/></svg><span><b>LINE 官方</b><small>加好友領免費教材</small></span><svg class="go"><use href="#out"/></svg></a>
+      <a class="row" data-rv style="--d:.02s" href="https://line.me/ti/g2/FXj0yahd04U4JecSoC4uPInXiqhLulqdCl54Ag" target="_blank" rel="noopener"><svg class="si line"><use href="#s-line"/></svg><span><b>LINE 社群</b><small>大家一起聊盤、問問題</small></span><svg class="go"><use href="#out"/></svg></a>
       <a class="row" data-rv style="--d:.04s" href="https://discord.gg/hRuVgWVkGG" target="_blank" rel="noopener"><svg class="si dc"><use href="#s-dc"/></svg><span><b>Discord</b><small>直播和會員頻道</small></span><svg class="go"><use href="#out"/></svg></a>
       <a class="row" data-rv style="--d:.08s" href="https://www.threads.com/@ox.trading.ai" target="_blank" rel="noopener"><svg class="si"><use href="#s-th"/></svg><span><b>Threads</b><small>@ox.trading.ai</small></span><svg class="go"><use href="#out"/></svg></a>
       <a class="row" data-rv href="https://www.instagram.com/btcfly/" target="_blank" rel="noopener"><svg class="si"><use href="#s-ig"/></svg><span><b>Instagram</b><small>@btcfly　K 線故事片</small></span><svg class="go"><use href="#out"/></svg></a>

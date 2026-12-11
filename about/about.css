@@ -1106,3 +1106,47 @@ a.cover img, a.g-img img { transition: transform .5s var(--ox-ease, ease); }
 a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
 /* 12/11「教學」新頁 /learn/：從 0 學交易那張卡兩個連結並排 */
 .lnks { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+/* 12/11 首屏社群那排變三顆（LINE 官方、LINE 社群、Discord）：窄手機也要一排放得下 */
+.soc { flex-wrap: wrap; gap: 8px; }
+/* 12/11 永盛：「這三個幫我最明顯一點，不然看了不會想按」→ 三塊一樣寬的品牌色方塊（LINE 綠、LINE 社群深綠、Discord 紫），白字＋一句按了有什麼，跟上面兩顆按鈕一樣寬 */
+.hero .soc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 342px; margin: 14px auto 0; }
+.hero .soc-b { flex-direction: column; justify-content: center; gap: 3px; min-height: 76px; padding: 10px 4px; border: 0; border-radius: 16px; color: #fff; text-align: center; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .22); transition: transform .2s var(--ox-ease, ease), filter .2s ease; }
+.hero .soc-b svg { width: 24px; height: 24px; color: #fff; }
+.hero .soc-b b { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+.hero .soc-b small { font-size: 11.5px; font-weight: 500; line-height: 1.2; color: rgba(255, 255, 255, .86); }
+.hero .soc-b.line { background: #06c755; }
+.hero .soc-b.line2 { background: #048a3c; }
+.hero .soc-b.dc { background: #5865f2; }
+.hero .soc-b:hover { filter: brightness(1.08); }
+.hero .soc-b:active { transform: scale(.97); }
+@media (max-width: 350px) { .hero .soc { gap: 6px; } .hero .soc-b b { font-size: 13.5px; } }
+/* 12/11 Bitget 12 月新用戶活動卡：沒有海報，左邊用 Bitget 青色方塊放「40,000」 */
+.bgp { margin-top: 12px; }
+.bgp-vis { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 132px; border-radius: 12px; color: #04151a; background: linear-gradient(160deg, #22f2ff 0%, #00c8d8 100%); text-align: center; }
+.bgp-vis img { width: 40px; height: 40px; }
+.bgp-vis b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bgp-vis small { font-size: 12px; font-weight: 700; }
+.bgp .bxp-tag { background: #22e6f2; }
+.bgp .bxp-li i { color: #5ff0fa; box-shadow: 0 0 0 1px rgba(95, 240, 250, .55) inset; }
+.bgp .bxp-go { color: #5ff0fa; }
+.bg-over [data-bg] { display: none !important; }
+@media (max-width: 520px) { .bgp-vis { width: 104px; } .bgp-vis b { font-size: 21px; } }
+.bxp-tag { white-space: nowrap; }
+/* 12/11 永盛：「膠囊沒對齊好、膠囊元素不要那麼多，太像 AI」→ 活動卡上面的小膠囊標籤改成一行小字（品牌色、沒有底色），
+   1 2 3 的圓圈拿掉，只留數字對齊在左邊一欄 */
+.bxp-tag { align-self: auto; padding: 0; border-radius: 0; background: none !important; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #e9d2a2; }
+.bgp .bxp-tag { color: #5ff0fa; }
+.bxp-li { gap: 10px; }
+.bxp-li i { width: 12px; height: auto; margin-top: 0; border-radius: 0; box-shadow: none !important; font-size: 13.5px; line-height: 1.45; text-align: left; place-items: start; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .bxp-li i { font-size: 12.5px; } }
+/* BingX 活動卡左邊：藍底色塊（取代直式海報硬裁） */
+.bxv { color: #fff; background: linear-gradient(160deg, #3d6bff 0%, #1b3fe0 100%); gap: 5px; }
+.bxv small { font-weight: 600; opacity: .92; }
+.bxv b { font-size: 28px; }
+@media (max-width: 520px) { .bxv b { font-size: 22px; } }
+/* 12/11 永盛：「往下滑會左右跑掉、縮放」→ 兩個保險：
+   1. html 也切掉左右多出來的（iPhone Safari 只切 body 不夠，固定定位的東西會把頁面撐寬）
+   2. 收起來的選單原本是推到螢幕右邊外面（translate 102%），iPhone 會把它算進頁寬 → 改成原地用 clip-path 從右往左展開，收起時不佔螢幕外的空間 */
+html { overflow-x: hidden; overflow-x: clip; }
+.menu { transform: none; clip-path: inset(0 0 0 100%); transition: clip-path .42s var(--ease), visibility 0s linear .42s; }
+html.menu-open .menu { clip-path: inset(0 0 0 0); transition: clip-path .42s var(--ease); }
