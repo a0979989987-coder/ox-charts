@@ -1150,3 +1150,9 @@ a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
 html { overflow-x: hidden; overflow-x: clip; }
 .menu { transform: none; clip-path: inset(0 0 0 100%); transition: clip-path .42s var(--ease), visibility 0s linear .42s; }
 html.menu-open .menu { clip-path: inset(0 0 0 0); transition: clip-path .42s var(--ease); }
+/* 12/12 暫時藏 Bitget（index.html 的 <html data-bitget="off">） */
+html[data-bitget="off"] [data-ex="bitget"] { display: none !important; }
+html:not([data-bitget="off"]) [data-noex="bitget"] { display: none !important; }
+html[data-okx="off"] [data-ex="okx"] { display: none !important; }
+html[data-bitget="off"][data-okx="off"] [data-multi] { display: none !important; }
+html:not([data-bitget="off"][data-okx="off"]) [data-single] { display: none !important; }

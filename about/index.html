@@ -1,5 +1,7 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<!-- 12/12 永盛：「把 Bitget 交易所的連結從網站註冊先暫時移除」「OKX 也移除」→ data-bitget／data-okx＝"off" 把 data-ex="bitget"／"okx" 藏起來；
+     兩家都關、只剩 BingX 時，data-multi（講好幾家的句子）藏起來、data-single（只講 BingX 的句子）出現。要恢復：刪掉對應的 data-bitget="off"／data-okx="off" -->
+<html lang="zh-Hant-TW" data-bitget="off" data-okx="off">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
@@ -374,7 +376,7 @@
   </div>
 </section>
 
-<!-- 會員 ① 怎麼加入：所有「加入會員」按鈕都跳到這張卡 -->
+<!-- 會員 ① 怎麼加入：所有「加入會員」按鈕都跳到這張卡。12/11 會員條件改「KYC＋帳戶有 100U、每 30 天複查」（總控轉：強調免費、錢還是自己的）-->
 <section class="sec m-sec" id="join" data-only="member">
   <div class="wrap">
     <div class="join-card" data-rv>
@@ -382,17 +384,17 @@
       <div class="head c">
         <p class="eyebrow">怎麼加入</p>
         <h2>不用月費，<br class="br-m">三步開通。</h2>
-        <p class="lede">用 OX 的連結開交易所帳號，入金滿 100 USDT，系統會自動幫你開通。</p>
+        <p class="lede">用 OX 的連結開交易所帳號、完成 KYC，帳戶裡有 100 USDT，就免費開通。錢還是你的，隨時可以用。</p>
       </div>
       <ol class="steps">
-        <li data-rv><span class="n">01</span><h3>用連結註冊交易所</h3><p>Bitget、BingX、OKX 選一家，用 OX 的連結開新帳號。</p>
-          <span class="exs"><img src="/club/bitget-mark-color.png" alt="Bitget" width="28" height="28"><img src="/club/bingx-mark-color.png" alt="BingX" width="28" height="28"><img src="/club/okx-mark-color.png" alt="OKX" width="28" height="28"></span></li>
-        <li data-rv style="--d:.06s"><span class="n">02</span><h3>KYC＋入金</h3><p>完成身分認證，90 天內入金加總滿 100 USDT。</p></li>
-        <li data-rv style="--d:.12s"><span class="n">03</span><h3>在 OX 填 UID</h3><p>系統自動到交易所確認，通過就開通，每 30 天自動複查。</p></li>
+        <li data-rv><span class="n">01</span><h3>用連結註冊交易所</h3><p><span data-multi><span data-ex="bitget">Bitget、</span>BingX<span data-ex="okx">、OKX</span> 選一家，用 OX 的連結開新帳號。</span><span data-single>用 OX 的連結開一個 BingX 新帳號。</span></p>
+          <span class="exs"><img data-ex="bitget" src="/club/bitget-mark-color.png" alt="Bitget" width="28" height="28"><img src="/club/bingx-mark-color.png" alt="BingX" width="28" height="28"><img data-ex="okx" src="/club/okx-mark-color.png" alt="OKX" width="28" height="28"></span></li>
+        <li data-rv style="--d:.06s"><span class="n">02</span><h3>KYC＋帳戶有 100U</h3><p>完成身分認證，帳戶裡放著 100 USDT。錢在你自己的帳戶，不是付給我們。</p></li>
+        <li data-rv style="--d:.12s"><span class="n">03</span><h3>在 OX 填 UID</h3><p>系統自動到交易所確認，達標就開通；每 30 天自動複查，還有 100U 就續。</p></li>
       </ol>
       <div class="join">
         <a class="btn btn-gold btn-l" href="https://oxtrading.app/member/" rel="noopener">開始加入</a>
-        <p class="fine">透過連結註冊，創辦人會從交易所拿到推薦回饋。入金是入到你自己的帳戶。</p>
+        <p class="fine">OX 會員不收任何費用。透過連結註冊，創辦人會從交易所拿到推薦回饋。</p>
       </div>
     </div>
   </div>
@@ -416,12 +418,12 @@
         <span class="bxp-li"><i>1</i>首次入金 100U 起，送 10～20U</span>
         <span class="bxp-li"><i>2</i>首次合約交易 10U，拿 5U 代幣券</span>
         <span class="bxp-li"><i>3</i>交易量抽 iPhone 18 Pro、Apple Watch、GTA 6、100U</span>
-        <small>入金 100U 剛好也是 OX 會員的條件。入金後要放 24 小時，規則以 BingX 活動頁為準。</small>
+        <small>帳戶有 100U 剛好也是 OX 會員的條件。入金後要放 24 小時，規則以 BingX 活動頁為準。</small>
         <span class="bxp-go">到 BingX 報名活動<svg aria-hidden="true"><use href="#out"/></svg></span>
       </span>
     </a>
     <!-- 12/11 永盛：「這個幫我放進去宣傳 bg」→ Bitget 12 月新用戶活動（12/9～12/31，規則照活動頁），data-bg 到 2026/12/31 23:59（台北）自動收（about.js 的 BG_END） -->
-    <a class="bxp bgp" data-bg data-rv href="https://www.bitget.com/zh-TC/events/activities/new/bd19d892683a5a00a2f8c515c4eae9d6?color=dark&amp;languagetype=5&amp;clacCode=BW108GUQ" target="_blank" rel="noopener noreferrer">
+    <a class="bxp bgp" data-bg data-ex="bitget" data-rv href="https://www.bitget.com/zh-TC/events/activities/new/bd19d892683a5a00a2f8c515c4eae9d6?color=dark&amp;languagetype=5&amp;clacCode=BW108GUQ" target="_blank" rel="noopener noreferrer">
       <span class="bgp-vis" aria-hidden="true"><img src="/club/bitget-mark-color.png" alt="" width="40" height="40"><b>40,000</b><small>福利價換 BTC</small></span>
       <span class="bxp-tx">
         <span class="bxp-tag">Bitget 新用戶活動・到 12/31</span>
@@ -435,7 +437,7 @@
     </a>
     <div class="ex-list" data-rv style="--d:.06s">
       <a class="ex-row ex-bingx" href="https://bingxzone.com/invite/QCM2IQ" target="_blank" rel="noopener noreferrer"><img src="/club/bingx-mark-color.png" alt="" width="36" height="36"><span><b>BingX</b><small>用 OX 的連結註冊</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
-      <a class="ex-row ex-bitget" href="https://partner.bitget.com/bg/naxg9b1r" target="_blank" rel="noopener noreferrer"><img src="/club/bitget-mark-color.png" alt="" width="36" height="36"><span><b>Bitget</b><small>用 OX 的連結註冊</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a class="ex-row ex-bitget" data-ex="bitget" href="https://partner.bitget.com/bg/naxg9b1r" target="_blank" rel="noopener noreferrer"><img src="/club/bitget-mark-color.png" alt="" width="36" height="36"><span><b>Bitget</b><small>用 OX 的連結註冊</small></span><svg aria-hidden="true"><use href="#out"/></svg></a>
     </div>
     <div class="join" data-rv style="--d:.1s">
       <a class="btn btn-gold" href="https://oxtrading.app/member/#join" rel="noopener">成為會員</a>
@@ -611,10 +613,10 @@
     <div class="qa">
       <details data-rv data-only="free"><summary>OX 圖表要錢嗎？</summary><div class="ans"><p>不用。打開 oxtrading.app 就能看盤、畫線、加指標，手機電腦都可以。登入之後，畫的線、指標和觀察清單會在兩邊同步。</p></div></details>
       <details data-rv data-only="free"><summary>手機要下載 App 嗎？</summary><div class="ans"><p>不用，目前也沒有上架 App 商店。iPhone 用 Safari 打開，按「分享」再按「加入主畫面」；安卓用 Chrome 選「加到主畫面」。從主畫面打開會是全螢幕。</p></div></details>
-      <details data-rv><summary>怎麼成為 OX 會員？</summary><div class="ans"><p>用 OX 的連結註冊 Bitget、BingX 或 OKX，完成 KYC，90 天內入金加總滿 100 USDT，再到 OX 填 UID。系統會自動確認，之後每 30 天自動複查一次。</p></div></details>
-      <details data-rv data-only="member"><summary>會員會被收回嗎？</summary><div class="ans"><p>每 30 天自動複查。只有交易所查不到你是用 OX 的連結註冊時才會收回，出金不會被收回。</p></div></details>
-      <details data-rv data-only="member"><summary>我已經有交易所帳號了怎麼辦？</summary><div class="ans"><p>用 OX 的連結註冊另外一家。三家都已經有帳號的話，私訊 LINE 官方，我們再告訴你怎麼做。</p></div></details>
-      <details data-rv data-only="member"><summary>入金的 100 USDT 是付給 OX 嗎？</summary><div class="ans"><p>不是。錢入到你自己的交易所帳戶，還是你的。OX 只看交易所回報的入金加總有沒有滿 100。</p></div></details>
+      <details data-rv><summary>怎麼成為 OX 會員？</summary><div class="ans"><p>用 OX 的連結註冊 <span data-ex="bitget">Bitget、</span>BingX<span data-ex="okx"> 或 OKX</span>，完成 KYC，帳戶裡有 100 USDT，再到 OX 填 UID。系統會自動確認、免費開通，之後每 30 天自動複查，還有 100U 就續。</p></div></details>
+      <details data-rv data-only="member"><summary>會員會被收回嗎？</summary><div class="ans"><p>每 30 天自動複查。複查時帳戶不到 100 USDT 會先暫停，補回 100U 系統會自動恢復，不用重填。不是用 OX 的連結註冊的帳號不算。</p></div></details>
+      <details data-rv data-only="member"><summary>我已經有交易所帳號了怎麼辦？</summary><div class="ans"><p><span data-multi>用 OX 的連結註冊另外一家。<span data-ex="bitget">三家</span><span data-noex="bitget">兩家</span>都已經有帳號的話，私訊 LINE 官方，我們再告訴你怎麼做。</span><span data-single>已經有 BingX 帳號、但不是用 OX 的連結註冊的，先不要自己再開一個，私訊 LINE 官方，我們再告訴你怎麼做。</span></p></div></details>
+      <details data-rv data-only="member"><summary>帳戶裡的 100 USDT 是付給 OX 嗎？</summary><div class="ans"><p>不是。錢在你自己的交易所帳戶，還是你的，隨時可以用。OX 只看交易所回報你的帳戶有沒有 100 USDT。</p></div></details>
       <details data-t7 data-rv data-only="member"><summary>7 天交易訓練怎麼參加？</summary><div class="ans"><p>第 1 場（12/13）所有人都能來聽。第 2～4 場（12/15、12/17、12/19）、每天作業和講義是 OX 會員限定。都是晚上 9 點在 Discord 直播。<a href="https://oxtrading.app/join/?e=7day&amp;src=site">在這裡填表報名</a>，報名到 12/15（二）18:00。</p></div></details>
     </div>
   </div>
