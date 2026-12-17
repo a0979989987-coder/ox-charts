@@ -839,7 +839,7 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 @media (max-width: 900px) { .gift-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .gift-grid { gap: 8px; } .gift-card { padding: 14px; border-radius: 14px; } .gift-card b { font-size: 14.5px; margin-top: 4px; } .gift-card span:last-child { font-size: 12px; } .gi { width: 32px; height: 32px; border-radius: 9px; } .gi svg { width: 18px; height: 18px; } }
 
-/* ===== 12/10 往下滑重做（永盛：粒子線看起來廉價、學 Bitget 往下滑的段落）=====
+/* ===== 12/10 往下滑重做=====
    拿掉粒子和段落的彩色光；純黑底、置中大標、細線分格、真實畫面；動態只留浮上來。 */
 .t-free { background: #050608; }
 .sec::before { background: var(--line) !important; }
@@ -937,7 +937,7 @@ html[data-mode="member"] .sec .mini { background: rgba(30, 7, 14, .66); }
 .soc-b:active { transform: scale(.97); }
 @media (max-width: 760px) { .soc { width: 100%; max-width: 300px; margin-top: 12px; } .soc-b { flex: 1; justify-content: center; padding: 0 10px; font-size: 13.5px; } }
 
-/* ===== 12/10 第三版：K 線之城（永盛：粉粉藍藍不要、按鈕廉價、小欄位藍框不要）=====
+/* ===== 12/10 第三版：K 線之城=====
    底色純黑，顏色只從背景那座城來；按鈕全站只有白色實心一種，會員是香檳金細框；首屏拿掉六張小卡。 */
 html { background: #000; }
 #city { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; display: block; background: #000; }
@@ -949,7 +949,7 @@ html[data-city="on"] .tint { display: none; }
 .hero { padding-top: 0; }
 .hero .scene { padding-top: clamp(124px, 17vh, 190px); }
 .hero h1, .scene h2 { text-shadow: 0 2px 30px rgba(0, 0, 0, .7); }
-/* 12/10 永盛：「g 被裁到了」。漸層字只畫在字框裡，g 的尾巴掉到框外就被切掉 → 下面多留一段再用負邊距收回來，版面不變 */
+/* 12/10 漸層字只畫在字框裡，g 的尾巴掉到框外就被切掉 → 下面多留一段再用負邊距收回來，版面不變 */
 .hero h1 { padding-bottom: .26em; margin-bottom: -.2em; }
 .scene h2.grad, .sec h2.grad { padding-bottom: .16em; margin-bottom: -.16em; }
 .hero-sub, .scene .lede { color: #c3c7ce; text-shadow: 0 1px 16px rgba(0, 0, 0, .8); }
@@ -1000,12 +1000,12 @@ html[data-mode="member"] .prog { background: #e9d2a2; }
   .hero .stage.eco { padding-bottom: 8px; }
 }
 
-/* ===== 12/10 首屏「7 天交易訓練」預告（永盛：首頁要大大的做預告；12/15（二）18:00 後自動消失）=====
+/* ===== 12/10 首屏「7 天交易訓練」預告（首頁要大大的做預告；12/15（二）18:00 後自動消失）=====
    放在首屏最下面、巨大水晶的腳邊：黑底、香檳金細線、金色實心按鈕（會員的東西都用金）。不用毛玻璃，背景那座城才不會卡。 */
 .t7-over [data-t7] { display: none !important; }
 .hero .scene { gap: 22px; }
 .t7 { display: flex; flex-direction: column; width: calc(100% - var(--pad) * 2); max-width: 460px; margin: auto 0 calc(18px + env(safe-area-inset-bottom)); padding: 18px 18px 16px; border-radius: 22px; text-align: left; text-decoration: none; color: var(--t1); background: rgba(5, 6, 8, .82); box-shadow: 0 0 0 1px rgba(233, 210, 162, .5) inset, 0 18px 50px rgba(0, 0, 0, .55); }
-/* 12/10 永盛手機截圖：這一排在 iPhone 上被擠成兩行（「聽」掉到下一行）→ 字跟著螢幕寬度縮一點、兩段都不准從中間斷，真的放不下就整段換到下一行 */
+/* 12/10 這一排在 iPhone 上被擠成兩行（「聽」掉到下一行）→ 字跟著螢幕寬度縮一點、兩段都不准從中間斷，真的放不下就整段換到下一行 */
 .t7-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; font-size: clamp(11px, 3vw, 12.5px); color: #c3c7ce; }
 .t7-top > * { white-space: nowrap; }
 .t7-top b { font-weight: 600; letter-spacing: .04em; color: #e9d2a2; }
@@ -1030,7 +1030,7 @@ html[data-mode="member"] .t7 { background: rgba(14, 3, 6, .84); }
   .t7-go { min-height: 46px; margin-top: 11px; }
 }
 
-/* ===== 12/10 第六版：首屏的立方體（永盛：第一頁中間要有一顆比例正常、會轉、可以互動的立方體，每一面都是我的東西）=====
+/* ===== 12/10 第六版：首屏的立方體=====
    立方體畫在背景裡；.cube 只是幫它留位置、接手指（背景會把立方體對到這一格），.cube-cap 是下面那顆跟著正面換字的按鈕。
    背景沒開（舊手機）就兩個都不顯示，首屏照舊放實機畫面。 */
 .cube, .cube-cap { display: none; }
@@ -1045,25 +1045,25 @@ html[data-city="on"] .hero:not(.hero-m) .cube-cap { display: inline-flex; align-
 .cube-cap svg { flex: none; width: 14px; height: 14px; color: #fff; }
 .cube-cap.gold { color: #e9d2a2; box-shadow: 0 0 0 1px rgba(233, 210, 162, .6) inset; }
 .cube-cap.gold svg { color: #e9d2a2; }
-/* 12/10 永盛：「中間那個現在不用」→ 立方體先收起來（city.js 設 data-cube="off"），首屏中間就是 7 天預告卡 */
+/* 12/10 立方體先收起來（city.js 設 data-cube="off"），首屏中間就是 7 天預告卡 */
 html[data-cube="off"] .hero:not(.hero-m) .cube, html[data-cube="off"] .hero:not(.hero-m) .cube-cap { display: none; }
 html[data-city="on"] .hero:not(.hero-m) .stage.eco { display: none; }
-/* 永盛：內容卡片出來的時候背景不要整個黑掉 → 卡片改成半透明的黑，後面的城還看得到（不用毛玻璃，背景才不會卡） */
+/* 卡片改成半透明的黑，後面的城還看得到（不用毛玻璃，背景才不會卡） */
 html[data-city="on"] .tabbox, html[data-city="on"] .card.wide, html[data-city="on"] .gift-card, html[data-city="on"] .perks, html[data-city="on"] .gallery figure { background: rgba(6, 7, 10, .62); }
 
-/* 12/11 永盛手機截圖：「也空太大個了吧」→ 首屏 7 天卡直接接在按鈕下面（不再被推到螢幕最底）；
+/* 12/11 首屏 7 天卡直接接在按鈕下面（不再被推到螢幕最底）；
    每章開頭那一屏不再佔滿整個螢幕，大標題下面留一小段看得到城就接內容 */
 html[data-city="on"] .hero .scene { min-height: 0; padding-bottom: 34px; }
 html[data-city="on"] .hero .t7 { margin: 6px 0 0; }
 html[data-city="on"] .sec .scene { min-height: 46vh; min-height: 46svh; }
-/* 12/11 永盛：大標題和下面內容中間、7 天卡下面還是空一大段，「比例非常不協調」→ 每章開頭不留整屏，標題上下只留一般段落的間距 */
+/* 12/11 每章開頭不留整屏，標題上下只留一般段落的間距 */
 html[data-city="on"] .sec .scene { min-height: 0; padding-top: 64px; padding-bottom: 30px; }
 html[data-city="on"] .hero .scene { padding-bottom: 8px; }
 /* 12/11：3D 背景改成網頁載完才在背景準備，準備好、畫出第一張才淡入（之前一打開就同步準備，第一次整頁卡 20 幾秒） */
 html[data-city="on"] #city { opacity: 0; transition: opacity .9s ease; }
 html[data-city="on"][data-city-ready] #city { opacity: 1; }
 
-/* ===== 12/11 合作交易所（永盛：官網也要，跟會員頁一起）===== */
+/* ===== 12/11 合作交易所===== */
 .partners .head { margin-bottom: 26px; }
 .bxp { display: flex; gap: 18px; align-items: stretch; width: 100%; max-width: 640px; margin: 0 auto; padding: 14px; border-radius: 22px; text-decoration: none; color: var(--t1); background: rgba(6, 7, 10, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12) inset; transition: background-color .2s ease; }
 .bxp:hover { background: rgba(14, 16, 22, .8); }
@@ -1108,7 +1108,7 @@ a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
 .lnks { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 /* 12/11 首屏社群那排變三顆（LINE 官方、LINE 社群、Discord）：窄手機也要一排放得下 */
 .soc { flex-wrap: wrap; gap: 8px; }
-/* 12/11 永盛：「這三個幫我最明顯一點，不然看了不會想按」→ 三塊一樣寬的品牌色方塊（LINE 綠、LINE 社群深綠、Discord 紫），白字＋一句按了有什麼，跟上面兩顆按鈕一樣寬 */
+/* 12/11 三塊一樣寬的品牌色方塊（LINE 綠、LINE 社群深綠、Discord 紫），白字＋一句按了有什麼，跟上面兩顆按鈕一樣寬 */
 .hero .soc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 342px; margin: 14px auto 0; }
 .hero .soc-b { flex-direction: column; justify-content: center; gap: 3px; min-height: 76px; padding: 10px 4px; border: 0; border-radius: 16px; color: #fff; text-align: center; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .22); transition: transform .2s var(--ox-ease, ease), filter .2s ease; }
 .hero .soc-b svg { width: 24px; height: 24px; color: #fff; }
@@ -1132,7 +1132,7 @@ a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
 .bg-over [data-bg] { display: none !important; }
 @media (max-width: 520px) { .bgp-vis { width: 104px; } .bgp-vis b { font-size: 21px; } }
 .bxp-tag { white-space: nowrap; }
-/* 12/11 永盛：「膠囊沒對齊好、膠囊元素不要那麼多，太像 AI」→ 活動卡上面的小膠囊標籤改成一行小字（品牌色、沒有底色），
+/* 12/11 活動卡上面的小膠囊標籤改成一行小字（品牌色、沒有底色），
    1 2 3 的圓圈拿掉，只留數字對齊在左邊一欄 */
 .bxp-tag { align-self: auto; padding: 0; border-radius: 0; background: none !important; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #e9d2a2; }
 .bgp .bxp-tag { color: #5ff0fa; }
@@ -1144,7 +1144,7 @@ a.cover:hover img, a.g-img:hover img { transform: scale(1.02); }
 .bxv small { font-weight: 600; opacity: .92; }
 .bxv b { font-size: 28px; }
 @media (max-width: 520px) { .bxv b { font-size: 22px; } }
-/* 12/11 永盛：「往下滑會左右跑掉、縮放」→ 兩個保險：
+/* 12/11 兩個保險：
    1. html 也切掉左右多出來的（iPhone Safari 只切 body 不夠，固定定位的東西會把頁面撐寬）
    2. 收起來的選單原本是推到螢幕右邊外面（translate 102%），iPhone 會把它算進頁寬 → 改成原地用 clip-path 從右往左展開，收起時不佔螢幕外的空間 */
 html { overflow-x: hidden; overflow-x: clip; }
