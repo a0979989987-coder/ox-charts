@@ -13,4 +13,16 @@
     btns.forEach(function (b) { b.addEventListener('click', function () { pick(b); }); });
     pick(btns[0]);
   });
+  // 影片按了才載入 YouTube（沒按就不連出去）
+  document.querySelectorAll('.vid').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (a.classList.contains('on')) return;
+      e.preventDefault();
+      document.querySelectorAll('.vid.on').forEach(function (x) { x.classList.remove('on'); var o = x.querySelector('iframe'); if (o) o.remove(); });
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-yt') + '?autoplay=1&playsinline=1&rel=0';
+      f.title = a.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      a.appendChild(f); a.classList.add('on');
+    });
+  });
 })();
