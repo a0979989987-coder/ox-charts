@@ -284,7 +284,7 @@
   const root = document.documentElement;
   canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); glOK = false; root.classList.add("no-gl"); });
   canvas.addEventListener("webglcontextrestored", () => {
-    try { initGL(); resize(); root.classList.remove("no-gl"); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
+    try { initGL(); resize(); root.classList.remove("no-gl"); wake(); }
     catch (e) { console.warn("[fx]", e); }
   });
 
@@ -315,6 +315,7 @@
     sizeFbo(W / 2.4, H / 2.4);
     relayout();
     bgTick = 0;
+    wake();
   }
   // 大格子換樣式、字體載好之後，重新量一次位置和圓角
   function relayout() {
@@ -333,11 +334,17 @@
   const colFlat = new Float32Array(15); cols.forEach((c, i) => colFlat.set(c, i * 3));
   const cardFlat = new Float32Array(20), tileW = [0, 0, 6, 4], gal = [0, 0, 20, -0.62];
   let suckRes = null, bgTick = 0, last = performance.now(), slow = 0, frames = 0, raf = 0;
+  // 往下滑過一個多畫面，星系已經在上面看不到了：停在最後一張。滑回來、換大小、按下去要被吸進卡片時再叫醒
+  let lastY = -1, busyAt = performance.now(), more = 0;
+  const FAR = 1.25;
+  let idle = false;
+  const next = () => { raf = 1; if (idle) setTimeout(() => requestAnimationFrame(frame), 22); else requestAnimationFrame(frame); };
+  const wake = () => { more = 3; idle = false; busyAt = performance.now(); if (!raf && !S.paused && !S.hidden && glOK) { last = performance.now(); next(); } };
 
-  FX.setWorld = (light, instant) => { S.lightTo = light ? 1 : 0; if (instant || reduce) S.light = S.lightTo; };
-  FX.suck = on => new Promise(res => { S.suckTo = on ? 1 : 0; if (reduce) { S.suck = S.suckTo; res(); return; } if (suckRes) suckRes(); suckRes = res; });
-  FX.pause = b => { S.paused = !!b; if (!b) { last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); } };
-  FX.burst = () => { S.bloom = 1; };
+  FX.setWorld = (light, instant) => { S.lightTo = light ? 1 : 0; if (instant || reduce) S.light = S.lightTo; wake(); };
+  FX.suck = on => new Promise(res => { S.suckTo = on ? 1 : 0; if (reduce) { S.suck = S.suckTo; res(); return; } if (suckRes) suckRes(); suckRes = res; wake(); });
+  FX.pause = b => { S.paused = !!b; if (!b) wake(); };
+  FX.burst = () => { S.bloom = 1; wake(); };
   FX.relayout = relayout;
 
   let ptrAt = 0;
@@ -347,7 +354,8 @@
   addEventListener("pointerup", e => { if (e.pointerType !== "mouse") S.ptrTo = 0; }, { passive: true });
   addEventListener("pointercancel", () => { S.ptrTo = 0; }, { passive: true });
   document.addEventListener("pointerleave", () => { S.ptrTo = 0; });
-  document.addEventListener("visibilitychange", () => { S.hidden = document.hidden; if (!S.hidden) { last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); } });
+  document.addEventListener("visibilitychange", () => { S.hidden = document.hidden; if (!S.hidden) wake(); });
+  addEventListener("scroll", () => { if (!raf && (window.scrollY || 0) <= H * FAR) wake(); }, { passive: true });
   let rz = 0;
   const reqResize = () => { clearTimeout(rz); rz = setTimeout(resize, 120); };
   addEventListener("resize", reqResize); addEventListener("orientationchange", reqResize);
@@ -357,19 +365,24 @@
   function frame(now) {
     raf = 0;
     if (S.paused || S.hidden || !glOK) return;
-    raf = requestAnimationFrame(frame);
+    const y = window.scrollY || 0, moving = !!suckRes || Math.abs(S.suck - S.suckTo) > 0.01 || Math.abs(S.light - S.lightTo) > 0.01 || S.bloom > 0.02 || S.flash > 0.02;
+    if (frames > 60 && more <= 0 && y > H * FAR && !moving) return;
+    if (moving || y !== lastY || S.ptrTo) { lastY = y; busyAt = now; }
+    // 在滑、在點的時候照螢幕跑滿；停著不動時星系轉得很慢（一秒不到 10 px），一秒 30 張就夠順，手機比較不燙
+    const wasIdle = idle; idle = frames > 240 && now - busyAt > 1200;
+    next();
+    more--;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!reduce) S.time += dt;
 
     // 跑太慢就自己降畫質（先降解析度，再少畫一半粒子）
     frames++;
     if (!fixedDpr && frames > 20 && frames < 400) {
-      slow += dt > 0.024 ? 1 : -0.25; if (slow < 0) slow = 0;
+      slow += !wasIdle && dt > 0.024 ? 1 : -0.25; if (slow < 0) slow = 0;
       if (slow > 22) { slow = 0; if (!webkitOnly && dprCap > 1.5) { dprCap = 1.5; resize(); } else if (!webkitOnly && dprCap > 1.15) { dprCap = 1.15; resize(); } else if (quality > 0.5) quality = 0.5; }
     }
 
     // 滑動進度：0＝星系，1＝五股光都落到卡片上
-    const y = window.scrollY || 0;
     const a = H * 0.05, b = Math.max(a + 1, teachTop - H * 0.1);
     const p1T = reduce ? (y > (a + b) / 2 ? 1 : 0) : clamp((y - a) / (b - a), 0, 1);
     S.p1 += (p1T - S.p1) * (1 - Math.exp(-dt * 10)); FX.p1 = S.p1;
@@ -391,8 +404,9 @@
     // 星系中心：一開始在大格子正後面；往下滑時比頁面慢一點往上走
     gal[0] = tileW[0] + S.tilt * 0.5;
     gal[1] = tileW[1] - (y * 0.45) / pxU;
-    gal[2] = W < 760 ? Ww * 0.98 : Math.min(Ww * 0.5, Hw * 0.8);
-    gal[3] = (W < 760 ? -0.62 : -0.38) + S.tilt * 0.06 + S.p1 * 0.5;
+    const tall = W < 760 || W < H;                     // 直的畫面（手機、直拿的平板）用同一個比例，平板才不會擠成一團亮
+    gal[2] = tall ? Ww * 0.98 : Math.min(Ww * 0.5, Hw * 0.8);
+    gal[3] = (tall ? -0.62 : -0.38) + S.tilt * 0.06 + S.p1 * 0.5;
 
     const cw = canvas.width, ch = canvas.height;
     gl.disable(gl.BLEND);
@@ -434,5 +448,5 @@
   if (document.body.classList.contains("w-light")) S.light = S.lightTo = 1;      // 重新整理時已經停在白金那一頁
   FX.ok = true; FX._s = S;
   document.documentElement.classList.add("has-gl");
-  raf = requestAnimationFrame(frame);
+  wake();
 })();

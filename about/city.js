@@ -19,8 +19,9 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var CUBE = /[?&]cube=[012]/.test(location.search);
   var FS = [
-    'precision highp float;',
+    'precision highp float;', CUBE ? '#define CUBE' : '',
     'uniform vec2 uRes;uniform float uTime;uniform vec3 uCam;uniform float uPitch;uniform float uYaw;',
     'uniform float uLit;uniform vec2 uLitC;uniform float uModeR;uniform float uMode;uniform float uDim;uniform float uDawn;',
     'uniform vec3 uTop;uniform vec3 uHor;uniform vec3 uGlow;uniform vec3 uUp;uniform vec3 uDn;uniform vec3 uUpM;uniform vec3 uDnM;',
@@ -272,6 +273,8 @@
     '  float fs=(1.-v)*he.y*2.;',
     '  vec3 Ef=up?(base*(FUA+exp(-fs*FUK)*FUB)+hotc*exp(-fs*FHK)*FHT)*face*lit*rim:base*(.03+.1*dg)*face*lit*rim;',
     // 首屏立方體（12/10 做精緻一點）。uSty 選質感：0 黑玻璃＝整顆是黑色鏡面，每一面是一塊亮著的螢幕；1 透明水晶＝清澈的玻璃殼，裡面包著一顆螢幕方塊；2 光線框＝沒有實體，只有細細的光線邊和浮在空中的畫面
+    // 沒有要看立方體的時候整段不編（省掉一大半準備時間）
+    '#ifdef CUBE',
     '  if(gi>.5&&uFace>.5){',
     '    float on=smoothstep(0.,.6,uGf.z),fgk=exp(dist*FOGK);',
     '    vec3 hl=box2(rf,v)*(chm+crn*CRN)*ao;vec3 lc=mix(uGlow,vec3(.72,.9,1.),.65);',
@@ -304,6 +307,7 @@
     '      T=vec3(1.-tx.a*.9*on)*(1.-l0*on);',
     '    }',
     '  }',
+    '#endif',
     '  E=mix(E,Ef,far)+R*(1.-.4*far);T*=1.-far;',
     // 包著光的水晶：光線在裡面離中心最近的那一點越近越亮
     '  if(uCore>.5&&gi<.5){vec3 cs3=vec3(1.,.3,1.);vec3 pa=pl*cs3,da=dA*cs3;float tcl=clamp(-dot(pa,da)/dot(da,da),0.,lA);vec3 pm=pa+da*tcl;E+=uCoreC*exp(-dot(pm,pm)*9.)*(.25+lit)*1.6;}',
@@ -359,7 +363,8 @@
     '    if(hb){',
     '      float r=h21(cell+3.);float Lp=gh?L:L*(.88+.12*sin(uTime*(.5+r)+r*40.));',
     '      vec3 T,po,dr;float len;if(gD<0.)gD=tb+tAcc;',
-    '      vec3 E=gh?glass(lro,lrd,tb,tfb,n1,ctr,he,up,base,Lp,fl,tb+tOff+tAcc,gk,gp,T,po,dr,len):glass(ro,rd,tb,tfb,n1,ctr,he,up,base,Lp,fl,tb+tOff+tAcc,gk,gp,T,po,dr,len);',
+    '      vec3 gro=ro,grd=rd;if(gh){gro=lro;grd=lrd;}',
+    '      vec3 E=glass(gro,grd,tb,tfb,n1,ctr,he,up,base,Lp,fl,tb+tOff+tAcc,gk,gp,T,po,dr,len);',
     '      if(gh){po=gout(po)+gw;dr=normalize(gout(dr));}',
     '      float f=exp(-(tb+tAcc)*fk)*smoothstep(FAR,FAR-14.,tb+tAcc);',
     '      col+=tr*(E*f+fogc*(1.-dot(T,vec3(.3333)))*(1.-f));tr*=T;clear=false;',
@@ -412,27 +417,31 @@
     '      ro=gout(gc+p2+d2*.002)+gw;rd=normalize(gout(d2)+vec3(1e-5,1e-5,1e-5));',
     '    }',
     '  }',
+    // 主畫面走一趟、地面倒影再走一趟，兩趟共用同一段 march（寫成兩次呼叫，Windows 的瀏覽器第一次要準備一分多鐘；共用只要幾秒，畫面一樣）
     '  gD=-1.;',
-    '  vec3 col=march(ro,rd,NS,0.,FOGK,1.,tr,ta);',
-    '  float dep=gD;gD=0.;',
-    '  if(max(tr.r,max(tr.g,tr.b))>.01){',
-    '    vec3 bg;',
-    '    if(rd.y<0.){',
-    '      float tf=-ro.y/rd.y;vec3 fp=ro+rd*tf;if(dep<0.)dep=tf+ta;',
+    '  vec3 col=vec3(0.),tr0=vec3(0.),rc=vec3(0.),fp=vec3(0.),mo=ro,md=rd;float dep=-1.,tf=0.,ta0=0.,F=0.,mt=0.,mk=FOGK,mg=1.;int ms=NS;bool wetf=false;',
+    '  for(int ps=0;ps<2;ps++){',
+    '    vec3 c=march(mo,md,ms,mt,mk,mg,tr,ta);',
+    '    if(ps==1){rc=c+tr*rc;break;}',
+    '    col=c;tr0=tr;ta0=ta;dep=gD;gD=0.;',
+    '    if(max(tr.r,max(tr.g,tr.b))<=.01)break;',
+    '    if(md.y>=0.){col+=tr*skyStars(md);break;}',
     // 地面：濕的深色石面，倒影有一點點水紋
-    '      vec2 wv=vec2(sin(fp.x*3.1+fp.z*1.7+uTime*.5)+sin(fp.x*7.3-fp.z*4.1),sin(fp.z*2.3-fp.x*2.9-uTime*.4)+sin(fp.z*6.1+fp.x*5.3))*(.0016+.005*uWet);',
-    '      vec3 fn=normalize(vec3(wv.x,1.,wv.y));vec3 r2=reflect(rd,fn);r2.y=abs(r2.y)+1e-4;',
-    '      float Fz=mix(.012,.22,uWet);float F=Fz+(1.-Fz)*pow(clamp(1.-dot(-rd,fn),0.,1.),4.);',
-    '      vec3 rc=uWet>.5?skyStars(r2):sky(r2);',
-    '      if(tf+ta<FAR*.9){vec3 tr2;float ta2;vec3 ro2=fp+vec3(0.,.002,0.);vec3 rd2=r2;vec3 c2=march(ro2,rd2,44,tf+ta,.075,0.,tr2,ta2);rc=c2+tr2*rc;}',
-    '      vec2 fcell=floor(fp.xz/vec2(CX,CZ));vec2 phw,pof;vec4 fcd=form(fcell,phw,pof);float pk=fLit*step(.012,abs(fcd.g-fcd.r));vec2 fcc=(fcell+.5)*vec2(CX,CZ)+pof;float ffl;float fL=litOf(fcell,fcc,ffl)*(fcd.g>=fcd.r?1.:.2);',
-    '      vec2 fd=max(abs(fp.xz-fcc)-phw+vec2(BW),0.);float pool=exp(-dot(fd,fd)*3.6)/(1.+min(fcd.r,fcd.g)*.35);',
-    '      bg=uHor*.05+rc*F*.8+baseCol(fcd,fcc)*pool*(fL*.3+ffl*.6)*pk*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
+    '    wetf=true;tf=-mo.y/md.y;fp=mo+md*tf;if(dep<0.)dep=tf+ta;',
+    '    vec2 wv=vec2(sin(fp.x*3.1+fp.z*1.7+uTime*.5)+sin(fp.x*7.3-fp.z*4.1),sin(fp.z*2.3-fp.x*2.9-uTime*.4)+sin(fp.z*6.1+fp.x*5.3))*(.0016+.005*uWet);',
+    '    vec3 fn=normalize(vec3(wv.x,1.,wv.y));vec3 r2=reflect(md,fn);r2.y=abs(r2.y)+1e-4;',
+    '    float Fz=mix(.012,.22,uWet);F=Fz+(1.-Fz)*pow(clamp(1.-dot(-md,fn),0.,1.),4.);',
+    '    if(uWet>.5)rc=skyStars(r2);else rc=sky(r2);',
+    '    if(tf+ta>=FAR*.9)break;',
+    '    mo=fp+vec3(0.,.002,0.);md=r2;ms=44;mt=tf+ta;mk=.075;mg=0.;',
+    '  }',
+    '  if(wetf){',
+    '    vec2 fcell=floor(fp.xz/vec2(CX,CZ));vec2 phw,pof;vec4 fcd=form(fcell,phw,pof);float pk=fLit*step(.012,abs(fcd.g-fcd.r));vec2 fcc=(fcell+.5)*vec2(CX,CZ)+pof;float ffl;float fL=litOf(fcell,fcc,ffl)*(fcd.g>=fcd.r?1.:.2);',
+    '    vec2 fd=max(abs(fp.xz-fcc)-phw+vec2(BW),0.);float pool=exp(-dot(fd,fd)*3.6)/(1.+min(fcd.r,fcd.g)*.35);',
+    '    vec3 bg=uHor*.05+rc*F*.8+baseCol(fcd,fcc)*pool*(fL*.3+ffl*.6)*pk*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
     // 巨棒腳邊地上那一圈光
-    '      if(uG.w>.5){float gd=max(length(fp.xz-vec2(0.,uG.x))-uGw,0.);bg+=baseCol(vec4(0.,1.,0.,0.),vec2(0.,uG.x))*exp(-gd*gd*.9)*uGf.z*GPL;}',
-    '      bg=fog(bg,tf+ta,rd);',
-    '    }else bg=skyStars(rd);',
-    '    col+=tr*bg;',
+    '    if(uG.w>.5){float gd=max(length(fp.xz-vec2(0.,uG.x))-uGw,0.);bg+=baseCol(vec4(0.,1.,0.,0.),vec2(0.,uG.x))*exp(-gd*gd*.9)*uGf.z*GPL;}',
+    '    col+=tr0*fog(bg,tf+ta0,rd);',
     '  }',
     '  col=inC+inT*col;',
     // 亮的地方保住顏色：藍的再亮也還是藍，很亮很亮才往白走（原本每個顏色各算各的，亮藍會變粉藍）
@@ -456,7 +465,7 @@
   // 現在：版面先照「有背景」排好（data-city＝on，畫布先透明），網頁載完才開始編；瀏覽器支援就在背景編（KHR_parallel_shader_compile），
   // 一路不去問「編好了沒」以外的事，編好才 start()，畫出第一張再把畫布淡入。編失敗就關掉背景，網頁照舊。
   root.setAttribute('data-city', 'on');
-  if (!/[?&]cube=[012]/.test(location.search)) root.setAttribute('data-cube', 'off');
+  if (!CUBE) root.setAttribute('data-cube', 'off');
   var PX = gl.getExtension('KHR_parallel_shader_compile'), vs, fs, pg;
   function raw(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function off() { root.setAttribute('data-city', 'off'); }
@@ -468,9 +477,12 @@
   function wait() {
     if (PX && !gl.getProgramParameter(pg, PX.COMPLETION_STATUS_KHR)) { setTimeout(wait, 150); return; }
     if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) { if (window.console) console.warn('city shader', gl.getShaderInfoLog(fs)); off(); return; }
-    try { start(); } catch (e) { off(); }
+    try { start(); try { localStorage.setItem(SEEN, SV); } catch (e2) { } } catch (e) { off(); }
   }
-  if (document.readyState === 'complete') setTimeout(kick, 120); else window.addEventListener('load', function () { setTimeout(kick, 120); });
+  // 第一次來的 Windows 電腦要準備幾秒，那幾秒剛好換頁的話會等它弄完才換得過去。所以留在這頁 3 秒才開始（底下的靜態圖一直都在）；準備過一次就有快取，馬上開始
+  var SEEN = 'ox-city', SV = '2', hold = 120;   // 著色器改過就把 SV 加一
+  if (/Windows/.test(navigator.userAgent)) { hold = 3000; try { if (localStorage.getItem(SEEN) === SV) hold = 120; } catch (e) { } }
+  if (document.readyState === 'complete') setTimeout(kick, hold); else window.addEventListener('load', function () { setTimeout(kick, hold); });
 
   function start() {
   gl.useProgram(pg);
@@ -886,7 +898,9 @@
     acc += dt; nfr++;
     if (nfr >= 40) { avg = acc / nfr * 1000; acc = 0; nfr = 0; if (avg > 24 && scale > .5) { slow++; if (slow >= 2) { scale *= .8; slow = 0; size(); } } else slow = 0; }
     step(dt); draw();
-    if (!document.hidden && !reduce) raf = requestAnimationFrame(frame);
+    if (document.hidden || reduce) return;
+    // 沒在滑的時候一秒約 60 張（120Hz 的手機省一半）；在滑、鏡頭在飛的時候照螢幕跑滿
+    raf = 1; if (t - lt > 2500) setTimeout(function () { requestAnimationFrame(frame); }, 10); else requestAnimationFrame(frame);
   }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
 
@@ -945,7 +959,7 @@
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
   lw = window.innerWidth; size();
-  if (reduce) { for (var ri = 0; ri < 200; ri++) step(.05); C.lit = ALL_LIT; draw(); root.setAttribute('data-city-ready', ''); } else wake();
+  if (reduce) { for (var ri = 0; ri < 200; ri++) step(.05); C.lit = ALL_LIT; draw(); root.setAttribute('data-city-ready', ''); } else { C.lit = ALL_LIT; wake(); }   // 底下先放的靜態圖是全亮的，接上去才不會暗一下
 
   // 測試用：go＝像滑過去一樣（會鑽）、jump＝直接擺到那個地方、snap＝快轉到停下來的樣子
   window.OXCITY = {
