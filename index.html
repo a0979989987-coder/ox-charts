@@ -2,6 +2,7 @@
 <html lang="zh-Hant" data-theme="light">
   <head>
     <meta charset="UTF-8" />
+    <meta name="ox-build" content="1798009431750" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co https://*.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co wss://zczdxepbrczuyoobafep.supabase.co https://api.alternative.me https://bitget.com https://*.bitget.com wss://bitget.com wss://*.bitget.com https://binance.com https://*.binance.com wss://binance.com wss://*.binance.com https://binance.vision https://*.binance.vision wss://binance.vision wss://*.binance.vision https://binancefuture.com https://*.binancefuture.com wss://binancefuture.com wss://*.binancefuture.com https://okx.com https://*.okx.com wss://okx.com wss://*.okx.com https://bybit.com https://*.bybit.com wss://bybit.com wss://*.bybit.com https://bingx.com https://*.bingx.com wss://bingx.com wss://*.bingx.com https://kraken.com https://*.kraken.com wss://kraken.com wss://*.kraken.com https://coinbase.com https://*.coinbase.com wss://coinbase.com wss://*.coinbase.com https://gateio.ws https://*.gateio.ws wss://gateio.ws wss://*.gateio.ws https://hyperliquid.xyz https://*.hyperliquid.xyz wss://hyperliquid.xyz wss://*.hyperliquid.xyz; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -38,62 +39,71 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OX Trading" />
     <meta name="twitter:image" content="https://oxtrading.app/og.jpg?v=1127b" />
-    <!-- 12/08 資安：把不是我們裝的離線快取註冊取消（說明在 public/sw-clean.js）。一定要排在所有程式檔前面；
-         不能直接寫在這一頁裡（安全設定 script-src 'self' 不准頁面內的程式），所以是獨立一支檔 -->
-    <script src="./sw-clean.js"></script>
-    <!-- 12/13 網址加 ?reset=1 把這台的 OX 本機資料清掉再開（public/reset-local.js）；要在程式讀存檔之前跑 -->
-    <script src="./reset-local.js"></script>
-    <!-- 12/10 會員頁、福利、活動報名搬出去各自一頁：舊連結（?member、?gift、#member、?join=）在圖表載入前就轉過去（public/go-member.js） -->
-    <script src="./go-member.js"></script>
-    <script type="module" crossorigin src="./assets/main-DEwUkaDr.js"></script>
+    <!-- 12/22 開站先連線：K 線和報價（Bitget）、帳號和雲端（Supabase）那幾台主機，網頁一讀到這裡就先把連線建好，
+         等程式跑起來要資料的時候不用再等連線。都是本來就會連、安全設定已經放行的網域（vite.config.ts 的 CONNECT、SUPA），沒有多連新的地方。
+         只是建連線，不送任何資料 -->
+    <link rel="preconnect" href="https://api.bitget.com" crossorigin />
+    <link rel="dns-prefetch" href="https://ws.bitget.com" />
+    <link rel="preconnect" href="https://zczdxepbrczuyoobafep.supabase.co" crossorigin />
+    <!-- 12/22 開站骨架：程式還在下載、畫面還沒出來之前，先鋪一層跟主題同色的底（以前是一片灰；用深色的人還會先閃一下淺色）。
+         畫面出來那一刻由 App 拿掉（src/App.tsx 的 BootDone）。只有底色、沒有線和字：工具列、圖表框的位置跟版面和按鍵大小有關，先畫了反而會跳。
+         顏色要跟樣式表一樣：電腦＝面板色 --bg（淺 #ffffff、深 #0f0f0f），手機＝ --m-bg（淺 #f2f2f7、深 #000000）；
+         自訂主題的底色、深色還是淺色，都是 boot.js 在畫第一格之前設好的（--ox-boot-bg、data-theme）。
+         手機還是電腦的判斷式跟 src/App.tsx 的 useIsMobile 同一條。這些值有測試在對（scripts/indcheck/tests/r5_startup_boot.mjs） -->
+    <style>#ox-boot{z-index:-1;background:var(--ox-boot-bg,#fff);position:fixed;inset:0}html[data-theme=dark] #ox-boot{background:var(--ox-boot-bg,#0f0f0f)}@media (width<=767px),(pointer:coarse) and (height<=520px){#ox-boot{background:var(--ox-boot-bg,#f2f2f7)}html[data-theme=dark] #ox-boot{background:var(--ox-boot-bg,#000)}}</style>
+    <!-- 12/22 開站前先跑的一支小程式（public/boot.js）。以前是三支檔一支接一支下載（sw-clean.js、reset-local.js、go-member.js），
+         現在併成一支、先後順序一樣；另外多做兩件事：畫第一格之前把深色／淺色設好、先抓電腦版或手機版的外殼。
+         ★ 一定要排在所有程式檔前面：第一段是 12/08 資安（取消不是我們裝的離線快取註冊）；第二段 ?reset=1 要在程式讀存檔之前跑；
+           第三段舊連結（?member、?gift、#member、?join=）要在圖表載入前轉走。
+         ★ 不能直接寫在這一頁裡：安全設定只准跑同網域的檔案，寫在頁面裡的程式會被瀏覽器擋掉，所以是獨立一支檔。
+         ★ 不要加 async、defer，也不要搬到樣式表後面（會變成等樣式表下載完才跑）。
+         打包的時候它前面會自動多一段「先去抓檔案」的提示（vite.config.ts 的 ox-startup）：那些只下載、不執行，第一支執行的還是這一支 -->
+    <!-- 下面到 boot.js 之前是打包時自動排的：只是叫瀏覽器「先去抓這些檔」，不會執行。第一支執行的程式還是 boot.js -->
+    <link rel="preload" as="script" href="./boot.js">
+    <link rel="preload" as="style" crossorigin href="./assets/main-DXIXlVCY.css">
+    <link rel="preload" as="style" crossorigin href="./assets/cards-DxT_EaN-.css">
+    <link rel="preload" as="style" crossorigin href="./assets/cs-BiAbFJC2.css">
+    <link rel="modulepreload" crossorigin href="./assets/main-Fm-9Nny1.js">
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="./assets/react-KEMAEj3_.js">
     <link rel="modulepreload" crossorigin href="./assets/clubApi-DMnm6HPZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/exchanges-3EVyid4k.js">
     <link rel="modulepreload" crossorigin href="./assets/i18n-BT8C_zgd.js">
-    <link rel="modulepreload" crossorigin href="./assets/exchanges-Bo2qVCYT.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-DclECHGd.js">
-    <link rel="modulepreload" crossorigin href="./assets/t7promo-CjpMIr41.js">
-    <link rel="modulepreload" crossorigin href="./assets/keep-DRcXE1Ih.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-C41u6EF4.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-BElLRdwQ.js">
-    <link rel="modulepreload" crossorigin href="./assets/tickers-B_tgglJf.js">
+    <link rel="modulepreload" crossorigin href="./assets/market-PdG9JP1o.js">
+    <link rel="modulepreload" crossorigin href="./assets/t7promo-ByRuneiq.js">
+    <link rel="modulepreload" crossorigin href="./assets/keep-BB315VjZ.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-BPjw5Lgn.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-BvsM4Zpt.js">
+    <link rel="modulepreload" crossorigin href="./assets/tickers-eEGFEdft.js">
     <link rel="modulepreload" crossorigin href="./assets/audio-Cr7F0_Y0.js">
-    <link rel="modulepreload" crossorigin href="./assets/common-D8z1UMJy.js">
-    <link rel="modulepreload" crossorigin href="./assets/cloud-BrmyJQ4S.js">
-    <link rel="modulepreload" crossorigin href="./assets/realtime-DKiOhT_V.js">
-    <link rel="modulepreload" crossorigin href="./assets/lobbyApi-DVejM14P.js">
-    <link rel="modulepreload" crossorigin href="./assets/points-CNS4Qdt1.js">
+    <link rel="modulepreload" crossorigin href="./assets/common-DYN1yD7v.js">
+    <link rel="modulepreload" crossorigin href="./assets/cloud-D5hDLBYd.js">
+    <link rel="modulepreload" crossorigin href="./assets/realtime-DGPhJmPj.js">
+    <link rel="modulepreload" crossorigin href="./assets/points-AIz3vstP.js">
     <link rel="modulepreload" crossorigin href="./assets/Avatar-CORbWlxq.js">
-    <link rel="modulepreload" crossorigin href="./assets/LoginDialog-CPTM8oE7.js">
-    <link rel="modulepreload" crossorigin href="./assets/Calendar-Cfx7Cxqa.js">
-    <link rel="modulepreload" crossorigin href="./assets/feed-CyyCy7cn.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-C9Qwan6t.js">
-    <link rel="modulepreload" crossorigin href="./assets/board-De35OsdL.js">
-    <link rel="modulepreload" crossorigin href="./assets/registry-Gb5xOO7X.js">
-    <link rel="modulepreload" crossorigin href="./assets/snap-DnPxVfUr.js">
     <link rel="modulepreload" crossorigin href="./assets/clicks-UnA4P5My.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-Cm9Wy4Jc.js">
-    <link rel="modulepreload" crossorigin href="./assets/CardButton-D9yqS9_Y.js">
-    <link rel="modulepreload" crossorigin href="./assets/plazaStore-BPTTZz-8.js">
-    <link rel="modulepreload" crossorigin href="./assets/api-BNaNc_sn.js">
-    <link rel="modulepreload" crossorigin href="./assets/ink-srBnOkh5.js">
-    <link rel="modulepreload" crossorigin href="./assets/shareImage-DDRJLRZw.js">
-    <link rel="modulepreload" crossorigin href="./assets/guessApi-Bn-66bJ1.js">
-    <link rel="modulepreload" crossorigin href="./assets/api-BiNE7c8G.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-2stEkwjs.js">
-    <link rel="modulepreload" crossorigin href="./assets/context-B2Dxm1fR.js">
-    <link rel="modulepreload" crossorigin href="./assets/TermText-w1u_Cmvs.js">
-    <link rel="modulepreload" crossorigin href="./assets/Social-BgWl_7Ct.js">
-    <link rel="modulepreload" crossorigin href="./assets/ui-DAaIzsS-.js">
-    <link rel="modulepreload" crossorigin href="./assets/ui-DaA_7Cbt.js">
-    <link rel="stylesheet" crossorigin href="./assets/LoginDialog-jlNbOiWl.css">
-    <link rel="stylesheet" crossorigin href="./assets/cards-SqmBH18u.css">
-    <link rel="stylesheet" crossorigin href="./assets/api-BiAbFJC2.css">
-    <link rel="stylesheet" crossorigin href="./assets/TermText-D6ErX2Se.css">
-    <link rel="stylesheet" crossorigin href="./assets/Social-CBBt4tMu.css">
-    <link rel="stylesheet" crossorigin href="./assets/main-DJdCRXj0.css">
+    <link rel="modulepreload" crossorigin href="./assets/data-31CI1jLm.js">
+    <link rel="modulepreload" crossorigin href="./assets/registry-VhoZe5xW.js">
+    <link rel="modulepreload" crossorigin href="./assets/ink-BuOC5I5k.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-B0cUhoUc.js">
+    <link rel="modulepreload" crossorigin href="./assets/haptic-BA6zhb7t.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-CEYhXzBT.js">
+    <link rel="modulepreload" crossorigin href="./assets/SketchHost-BgE_6UU7.js">
+    <link rel="modulepreload" crossorigin href="./assets/cache-BajlO2N3.js">
+    <link rel="modulepreload" crossorigin href="./assets/feed-B9-QDik-.js">
+    <link rel="modulepreload" crossorigin href="./assets/lwc-DQPwp90o.js">
+    <meta name="ox-pre-d" content="./assets/DesktopShell-C-CLHDJB.js">
+    <meta name="ox-pre-m" content="./assets/MobileApp-CVkp-5ko.js ./assets/tickerPrefs-BGo_a4_v.js ./assets/pageCtx-CBuqpA-X.js ./assets/CsCenter-CLtelJgz.js ./assets/TermText-xjBtVvGW.js ./assets/Orb-CYz9V9Gb.js ./assets/pageCtx-DRAksFVD.css ./assets/TermText-D6ErX2Se.css ./assets/Orb-CKjweAsZ.css">
+    <script src="./boot.js"></script>
+    <script type="module" crossorigin src="./assets/main-Fm-9Nny1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-DXIXlVCY.css">
+    <link rel="stylesheet" crossorigin href="./assets/cards-DxT_EaN-.css">
+    <link rel="stylesheet" crossorigin href="./assets/cs-BiAbFJC2.css">
   </head>
   <body>
+    <!-- 開站骨架（樣式和說明在上面 head 裡的 style 那一段）。放在 #root 外面：React 接手 #root 的時候不會把它清掉，等外殼真的畫出來才拿掉 -->
+    <div id="ox-boot" aria-hidden="true"></div>
     <div id="root"></div>
   </body>
 </html>
