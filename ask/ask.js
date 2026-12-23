@@ -328,14 +328,23 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
 
   // ── 小球：拖得動、放手靠邊、記得位置 ──
   var pos = Object.assign({ side: 'r', y: 1 }, mem('ball') || {}), drag = null, probe = h('div', { style: 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)' }); wrap.append(probe); if (mem('seen')) ball.classList.add('seen');
-  // 「問問題」那塊標籤：打開頁面先給看 4 秒，往下滑就收起來不擋字，回到最上面再出來
-  var t0 = Date.now(), dn = false; window.addEventListener('scroll', function () { var d = window.scrollY > 160 && Date.now() - t0 > 4000; if (d !== dn) { dn = d; ball.classList.toggle('dn', d); } }, { passive: true });
-  function area() { var w = ROOT.clientWidth, sb = parseFloat(getComputedStyle(probe).paddingBottom) || 0; return { l: 14, r: w - 70, t: 74, b: Math.max(80, window.innerHeight - 78 - sb) }; }
+  // 首頁最上面已經有搜尋框，小球先不出現；搜尋框滑出畫面，小球才彈出來，滑回去就收起來。沒有搜尋框的頁面一打開就在
+  // 「問問題」那塊字只在第一次彈出來的時候給看 3 秒，之後只留小球
+  (function () {
+    var bar = D.querySelector('.hero .oxq-bar'), up = false, said = mem('seen'), q = 0;
+    function want() { if (!bar) return true; return bar.offsetParent !== null ? bar.getBoundingClientRect().bottom < 56 : window.scrollY > 160; }
+    function pop() { q = 0; var v = want(); if (v === up) return; up = v; ball.classList.toggle('up', v); ball.tabIndex = v ? 0 : -1; if (v && !said) { said = 1; ball.classList.add('say'); setTimeout(function () { ball.classList.remove('say'); }, 3400); } }
+    function later() { if (!q) q = requestAnimationFrame(pop); }
+    window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later);
+    if (window.MutationObserver) new MutationObserver(function () { setTimeout(later, 80); }).observe(ROOT, { attributes: true, attributeFilter: ['data-mode'] });
+    ball.tabIndex = -1; setTimeout(pop, bar ? 0 : 600);
+  })();
+  function area() { var w = ROOT.clientWidth, sb = parseFloat(getComputedStyle(probe).paddingBottom) || 0; return { l: 12, r: w - 56, t: 74, b: Math.max(80, window.innerHeight - 64 - sb) }; }
   function at(x, y) { ball.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)'; ball._x = x; ball._y = y; }
   function place() { var a = area(); ball.classList.toggle('l', pos.side === 'l'); at(pos.side === 'l' ? a.l : a.r, a.t + (a.b - a.t) * Math.min(1, Math.max(0, pos.y))); }
   ball.addEventListener('pointerdown', function (e) { if (e.button) return; load(1); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, bx: ball._x, by: ball._y, mv: 0 }; ball.classList.remove('snap'); try { ball.setPointerCapture(e.pointerId); } catch (x) {} });
   ball.addEventListener('pointermove', function (e) { if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.mv && Math.hypot(dx, dy) < 7) return; drag.mv = 1; ball.classList.add('mv'); var a = area(); at(Math.min(a.r + 8, Math.max(a.l - 8, drag.bx + dx)), Math.min(a.b, Math.max(a.t, drag.by + dy))); });
-  function drop() { if (!drag) return; var d = drag; drag = null; ball.classList.remove('mv'); if (!d.mv) return; var a = area(); pos = { side: ball._x + 28 < ROOT.clientWidth / 2 ? 'l' : 'r', y: (ball._y - a.t) / Math.max(1, a.b - a.t) }; mem('ball', pos); ball.classList.add('snap'); place(); ball._dr = Date.now(); }
+  function drop() { if (!drag) return; var d = drag; drag = null; ball.classList.remove('mv'); if (!d.mv) return; var a = area(); pos = { side: ball._x + 22 < ROOT.clientWidth / 2 ? 'l' : 'r', y: (ball._y - a.t) / Math.max(1, a.b - a.t) }; mem('ball', pos); ball.classList.add('snap'); place(); ball._dr = Date.now(); }
   ball.addEventListener('pointerup', drop); ball.addEventListener('pointercancel', drop);
   ball.addEventListener('click', function () { if (Date.now() - (ball._dr || 0) < 350) return; openAsk(); });
 

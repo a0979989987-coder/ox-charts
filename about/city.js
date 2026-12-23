@@ -33,6 +33,11 @@
     'uniform float uForm;uniform vec3 uFa;uniform float uGw;uniform float uGz;uniform float uFace;uniform vec4 uFi;uniform sampler2D uFaces;uniform float uWet;uniform vec3 uCoreC;uniform float uSty;',
     // 換頁：uTr＝（換到幾成 0～1、哪一種換法、正在換嗎），uFb／uFc＝換之前的那個地方（跟 uForm／uFa 一樣的意思）
     'uniform vec3 uTr;uniform float uFb;uniform vec3 uFc;',
+    // 12/23 柱子換淺色。uHl 邊上最亮的光、uWp 亮到最後往哪個白、uEg 邊上的光、uUq／uDq 漲跌柱子暗處的顏色、uCr＝（玻璃自己多亮、發光倍數、多透、照在地上的光）、uKg 這一段整體幾成亮
+    'uniform vec3 uHl;uniform vec3 uWp;uniform vec3 uEg;uniform vec3 uUq;uniform vec3 uDq;uniform vec4 uCr;uniform float uKg;',
+    // 淺色的柱子，暗的地方要留飽和的藍，亮的地方才是淺色；不然淺色一暗就變灰。KQ＝0 是原本的算法（會員那邊）
+    '#define KQ min(uCr.z*1.6,1.)',
+    'vec3 rmp(vec3 s,vec3 b,bool up){s*=mix(1.,uKg,KQ);float i=max(s.r,max(s.g,s.b));return mix(s,i*mix(up?uUq:uDq,b/max(max(b.r,max(b.g,b.b)),1e-3),smoothstep(.03,.6,i)),KQ);}',
     // 這條視線第一個碰到的東西有多遠（給景深用）
     'float gD;float fLit;',
     '#define CX 2.0',
@@ -204,7 +209,7 @@
     'vec3 box2(vec3 r,float v){',
     '  float a=smoothstep(KLO,.97,dot(r,normalize(vec3(-.1,.95,-.3))));',
     '  float b=smoothstep(KLO,.97,dot(r,normalize(vec3(-.95,.05,.25))));',
-    '  return mix(uGlow,vec3(.7,.88,1.),KW)*(a*KL1+b*KL2*(.15+.85*v*v));',
+    '  return mix(uEg,uHl,KW+.3*uCr.z)*(a*KL1+b*KL2*(.15+.85*v*v))*(1.+uCr.z);',
     '}',
     // 光線在玻璃塊裡面走到出去的那一面（p 是相對塊中心的位置），n 是那一面朝外的方向
     'float inbox(vec3 p,vec3 d,vec3 he,out vec3 n){',
@@ -243,7 +248,8 @@
     '  float lit=Lp+fl*1.4;bool cap=n1.y>.5;float v=clamp(q.y*.5+.5,0.,1.);',
     // 邊是磨圓的：那一小條的朝向一路轉過去，會反到頭頂和左邊那兩盞柔光（box2），所以邊上那條亮線是「反光」不是描邊，角落會特別亮一點
     '  float cw=(CHW+CHD*dist)*(1.+gi*GCH*(1.-.7*uFace));',
-    '  vec3 ch=smoothstep(vec3(cw),vec3(0.),e)*nearK*mix(1.,smoothstep(1.6,6.5,dist),gi);',
+    '  float px1=dist*1.29/uRes.y,cs1=max(abs(dot(rd,n1)),.09);vec3 pdr=abs(normalize(rd-n1*dot(rd,n1)+1e-5));vec3 cwv=max(vec3(cw),px1*1.5*mix(vec3(1.),vec3(1./cs1),pdr*pdr));',
+    '  vec3 ch=smoothstep(cwv,vec3(0.),e)*sqrt(cw/cwv)*nearK*mix(1.,smoothstep(1.6,6.5,dist),gi);',
     '  vec3 nb=normalize(n1+sign(q)*(1.-an)*ch*1.3);',
     '  float chm=max(ch.x,max(ch.y,ch.z));float crn=ch.x*ch.y+ch.y*ch.z+ch.x*ch.z;',
     '  float cs=clamp(dot(-rd,nb),0.,1.);',
@@ -263,30 +269,30 @@
     '  }',
     '  po=ctr+p2+d2*.002;dr=normalize(d2+vec3(1e-5,1e-5,1e-5));',
     // 在裡面走越長越藍越深
-    '  vec3 bn=base/max(base.r,max(base.g,base.b));',
-    '  vec3 sig=up?mix(vec3(SGA),vec3(SGB),bn):mix(vec3(SGA*1.3),vec3(SGB*1.8),bn);sig*=mix(1.,.45,gi*uFace);',
-    '  T=exp(-sig*min(len,3.))*(1.-F)*(1.-EDK*chm);',
+    '  vec3 bn=base/max(base.r,max(base.g,base.b));bn=mix(bn,sqrt(bn),KQ);',
+    '  vec3 sig=up?mix(vec3(SGA),vec3(SGB),bn):mix(vec3(SGA*1.3),vec3(SGB*1.8),bn);sig*=mix(1.,.45,gi*uFace)*mix(1.,.6,uCr.z);',
+    '  T=exp(-sig*min(len,3.))*(1.-F)*(1.-mix(EDK,1.,KQ)*chm);',
     // 玻璃自己的顏色：越厚越濃，左上亮、右下暗；漲的裡面有光，從頂端往下暈開
     '  float thick=(1.-exp(-len*2.4))*1.33;',
     '  float dg=cap?.6:clamp(.5-q.x*.22+q.y*.5,0.,1.);',
     '  float face=cap?FCP:(an.x>.5?FCX:1.);',
     '  float ft=max(he.y-.5*(pl.y+p2.y),0.);',
     // 邊緣比中間亮一點：玻璃塊的光會往邊上聚
-    '  float rim=cap?max(abs(q.x),abs(q.z)):(an.x>.5?abs(q.z):abs(q.x));rim=RM0+RM1*rim*rim*rim*rim;',
+    '  float rim=cap?max(abs(q.x),abs(q.z)):(an.x>.5?abs(q.z):abs(q.x));float rq=rim*rim;rim=mix(RM0+RM1*rq*rq,.5+2.3*rq*rq*rq,KQ);',
     // 巨棒（gi＝1）：光是從底下往上灌的，灌到 gp.x 那個高度；水面那一圈特別亮，灌滿（gp.z＝1）以後就跟其他棒子一樣頂端最亮
     '  float ym=ctr.y+.5*(pl.y+p2.y);float ls=mix(lit,smoothstep(gp.x+.3,gp.x-.3,ym),gi);float fts=ft*mix(1.,GFT,gi);',
-    '  vec3 hotc=mix(base,vec3(1.),.1);vec3 S=up?(base*((UA+UB*dg*dg)+exp(-fts*GLK)*GLW+gi*GIN)+hotc*exp(-fts*20.)*HOT)*face*ls*thick*rim:base*(DA+DB*dg*dg)*face*lit*thick*rim;',
+    '  vec3 hotc=mix(base,vec3(1.),.1);vec3 S=up?(base*((UA+uCr.x*.12+(UB+uCr.x)*dg*dg)*uCr.y+exp(-fts*GLK)*GLW*mix(1.,.62,KQ)+gi*GIN)+hotc*exp(-fts*20.)*HOT*mix(1.,.5,KQ))*face*ls*thick*rim:base*(DA+uCr.x*.1+(DB+uCr.x)*dg*dg)*face*lit*thick*rim*uCr.y;',
     '  S+=hotc*gi*exp(-abs(ym-gp.x)*3.5)*BND*(1.-gp.z)*thick;',
     // 透過玻璃看到背面的邊：淡淡一條，有了它才像一整塊實心的
     '  vec3 q2=p2/he;vec3 e2=(1.-abs(q2))*he+abs(n2)*9.;',
     // 12/10 巨棒不畫背面的邊
-    '  float be=smoothstep(cw*1.2,0.,min(e2.x,min(e2.y,e2.z)))*nearK*gk*(1.-gi);',
+    '  float cwb=max(cw*1.2,px1*2.6);float be=smoothstep(cwb,0.,min(e2.x,min(e2.y,e2.z)))*(cw*1.2/cwb)*nearK*gk*(1.-gi);be*=mix(1.,an.x>.5?smoothstep(.12,.5,cs1):1.,KQ);',
     '  S+=base*be*BKE*(.06+.94*max(lit,gi*.4))*exp(-len*.8);',
     '  S+=base*tir*TIRK*ls*thick;',
-    '  E+=S;',
+    '  E+=rmp(S*mix(1.,mix(.45,1.,smoothstep(1.6,4.8,dist)),KQ),base,up);',
     // 遠的：不折射、不透明，但一樣上亮下暗、側面暗一點
     '  float fs=(1.-v)*he.y*2.;',
-    '  vec3 Ef=up?(base*(FUA+exp(-fs*FUK)*FUB)+hotc*exp(-fs*FHK)*FHT)*face*lit*rim:base*(.03+.1*dg)*face*lit*rim;',
+    '  vec3 Ef=up?(base*((FUA+uCr.x*.3)*uCr.y+exp(-fs*FUK)*FUB)+hotc*exp(-fs*FHK)*FHT*mix(1.,.6,KQ))*face*lit*rim:base*(.03+uCr.x*.2+(.1+uCr.x*.5)*dg)*face*lit*rim*uCr.y;',
     // 首屏立方體（12/10 做精緻一點）。uSty 選質感：0 黑玻璃＝整顆是黑色鏡面，每一面是一塊亮著的螢幕；1 透明水晶＝清澈的玻璃殼，裡面包著一顆螢幕方塊；2 光線框＝沒有實體，只有細細的光線邊和浮在空中的畫面
     // 沒有要看立方體的時候整段不編（省掉一大半準備時間）
     '#ifdef CUBE',
@@ -323,7 +329,7 @@
     '    }',
     '  }',
     '#endif',
-    '  E=mix(E,Ef,far)+R*(1.-.4*far);T*=1.-far;',
+    '  E=mix(E,rmp(Ef,mix(base,up?uUq:uDq,.55*KQ),up),far)+R*(1.-.4*far);T*=1.-far;',
     // 包著光的水晶：光線在裡面離中心最近的那一點越近越亮
     '  if(gF>2.5&&gF<3.5&&gi<.5){vec3 cs3=vec3(1.,.3,1.);vec3 pa=pl*cs3,da=dA*cs3;float tcl=clamp(-dot(pa,da)/dot(da,da),0.,lA);vec3 pm=pa+da*tcl;E+=uCoreC*exp(-dot(pm,pm)*9.)*(.25+lit)*1.6;}',
     '  return E;',
@@ -340,7 +346,7 @@
     // 沿著格子一格一格走。碰到近的玻璃棒：光折進去、折出來，換一個方向繼續走（ro／rd 會被改成最後那一段，tAcc＝前面已經走了多遠）。
     // 影線只畫在實體上面和下面，而且被玻璃擋到就不畫，所以不會有一條線從棒子中間穿過去。
     'vec3 march(inout vec3 ro,inout vec3 rd,int steps,float tOff,float fk,float gk,out vec3 tr,out float tAcc){',
-    '  vec3 col=vec3(0.);tr=vec3(1.);tAcc=0.;bool clear=true;',
+    '  vec3 col=vec3(0.);tr=vec3(1.);tAcc=0.;bool clear=true;float fm=1.;',
     '  vec3 ird;float t,tEnd,rr;vec2 cell,stp,tMax,tDel;vec2 g=vec2(CX,CZ);',
     '  dda(ro,rd,0.,ird,t,tEnd,cell,stp,tMax,tDel,rr);',
     '  if(t>=tEnd)return col;',
@@ -359,7 +365,7 @@
     '    float fl;float L=litOf(cell,cc,fl)*fL;fl*=fL;vec3 base=baseCol(cd,cc);',
     '    vec3 n1,nb,n2,nx;float tfb,tfw;',
     '    vec3 he=vec3(fhw.x,(hi-lo)*.5,fhw.y);vec3 ctr=vec3(cc.x,(lo+hi)*.5,cc.y);',
-    '    float ww=max(.012,(t+tOff+tAcc)*.0016);',
+    '    float pxw=(t+tOff+tAcc)*1.29/uRes.y;float ww=max(mix(.013,.0075,KQ),(t+tOff+tAcc)*.0012)+pxw*.6;',
     '    float tb=box(ro,ird,ctr,he,n1,nb,tfb);',
     '    float tw=box(ro,ird,vec3(cc.x,(cd.a+cd.b)*.5,cc.y),vec3(ww,(cd.b-cd.a)*.5,ww),n2,nx,tfw);',
     '    bool hb=tb>0.&&tb<tEnd&&!gone;if(gone||cd.b-cd.a<hi-lo+.03)tw=-1.;',
@@ -372,20 +378,20 @@
     '    if(gh){hb=true;tb=tG;tfb=gtf;n1=gn;ctr=gc;he=ghe;up=true;base=baseCol(vec4(0.,1.,0.,0.),gw.xz);gp=vec3(uGf.x,1.,uGf.y);L=uGf.z;fl=0.;}',
     '    if(tw>0.&&tw<tEnd&&clear&&(!hb||tw<tb)){',
     '      float f=exp(-(tw+tAcc)*fk)*smoothstep(FAR,FAR-14.,tw+tAcc);',
-    '      vec3 wc=up?mix(base,vec3(.6,.85,1.),.15)*(L*.5+fl*2.)+base*.01:base*(.01+L*.16+fl*2.);',
-    '      if(gD<0.)gD=tw+tAcc;col+=tr*mix(fogc,wc,f);tr=vec3(0.);break;',
+    '      vec3 wc=up?mix(base,vec3(.6,.85,1.),.15)*(L*.5+fl*2.)+base*.01:base*(.01+L*.16+fl*2.);wc=mix(wc,(base*.5+uHl*.14)*(.25+.75*max(L,fl)),KQ);{float wy=abs(ro.y+rd.y*tw-(cd.a+cd.b)*.5)/max((cd.b-cd.a)*.5,1e-3);wc=rmp(wc*mix(1.,1.25-1.1*smoothstep(.3,1.,wy),KQ),mix(base,uHl,.4*KQ),up);}',
+    '      if(gD<0.)gD=tw+tAcc;float wd=abs((cc.x-ro.x)*rd.z-(cc.y-ro.z)*rd.x)/sqrt(rr);float cv=clamp((ww-wd)/(pxw*1.2),0.,1.);col+=tr*cv*mix(fogc,wc,f);tr*=1.-cv;if(cv>.98)break;',
     '    }',
     '    if(hb){',
     '      float r=h21(cell+3.);float Lp=gh?L:L*(.88+.12*sin(uTime*(.5+r)+r*40.));',
     '      vec3 T,po,dr;float len;if(gD<0.)gD=tb+tAcc;',
     '      vec3 gro=ro,grd=rd;if(gh){gro=lro;grd=lrd;}',
     '      vec3 E=glass(gro,grd,tb,tfb,n1,ctr,he,up,base,Lp,fl,tb+tOff+tAcc,gk,gp,T,po,dr,len);',
-    '      if(gh){po=gout(po)+gw;dr=normalize(gout(dr));}',
-    '      float f=exp(-(tb+tAcc)*fk)*smoothstep(FAR,FAR-14.,tb+tAcc);',
+    '      if(gh){po=gout(po)+gw;dr=normalize(gout(dr));}vec3 cq=gro+grd*tb-ctr;vec3 cd3=(1.-abs(cq/he))*he*sqrt(max(vec3(0.),1.-grd*grd))/((tb+tOff+tAcc)*1.29/uRes.y)+abs(n1)*99.+step(he,(gro-ctr)*sign(cq))*99.;float cov=mix(1.,clamp(min(cd3.x,min(cd3.y,cd3.z)),0.,1.),KQ);E*=cov;T=mix(vec3(1.),T,cov);if(cov<.5&&!gh){po=ro+rd*(tfb+.002);dr=rd;}',
+    '      float f=exp(-(tb*fm+tAcc)*fk)*smoothstep(FAR,FAR-14.,tb+tAcc);',
     '      col+=tr*(E*f+fogc*(1.-dot(T,vec3(.3333)))*(1.-f));tr*=T;clear=false;',
-    '      if(max(tr.r,max(tr.g,tr.b))<.04){tr=vec3(0.);break;}',
+    '      if(max(tr.r,max(tr.g,tr.b))<mix(.04,.1,KQ)){tr=vec3(0.);break;}',
     '      if(dot(dr-rd,dr-rd)>1e-6){',
-    '        tAcc+=tb+len;ro=po;rd=dr;',
+    '        tAcc+=tb+len;ro=po;rd=dr;fm=3.2;',
     '        dda(ro,rd,tAcc,ird,t,tEnd,cell,stp,tMax,tDel,rr);',
     '        if(t>=tEnd)break;',
     '        lro=gin(ro-gw);lrd=gin(rd)+vec3(1e-5,0.,1e-5);tG=(gh||!gon)?-1.:box(lro,1./lrd,gc,ghe,gn,gx,gtf);tGw=-1.;',
@@ -396,7 +402,7 @@
     '      float Lh=L*(up?1.:.12);',
     '      if(Lh+fl>.01&&!gone){',
     '        float tc=max(dot(cc-ro.xz,rd.xz)/rr,0.);vec3 pc=ro+rd*tc;vec2 dv=pc.xz-cc;float dy=pc.y-clamp(pc.y,lo,hi);',
-    '        col+=tr*base*(Lh*.3+fl*.8)*exp(-(dot(dv,dv)+dy*dy)*7.)*exp(-(tc+tAcc)*FOGK*1.4);',
+    '        col+=tr*mix(base,up?uUq:uDq,KQ)*(Lh*.3*uCr.w+fl*.8)*exp(-(dot(dv,dv)+dy*dy)*7.)*exp(-(tc+tAcc)*FOGK*1.4);',
     '      }',
     '    }',
     '    if(tMax.x<tMax.y){t=tMax.x;tMax.x+=tDel.x;cell.x+=stp.x;}else{t=tMax.y;tMax.y+=tDel.y;cell.y+=stp.y;}',
@@ -443,7 +449,7 @@
     '    if(md.y>=0.){col+=tr*skyStars(md);break;}',
     // 地面：濕的深色石面，倒影有一點點水紋
     '    wetf=true;tf=-mo.y/md.y;fp=mo+md*tf;if(dep<0.)dep=tf+ta;',
-    '    vec2 wv=vec2(sin(fp.x*3.1+fp.z*1.7+uTime*.5)+sin(fp.x*7.3-fp.z*4.1),sin(fp.z*2.3-fp.x*2.9-uTime*.4)+sin(fp.z*6.1+fp.x*5.3))*(.0016+.005*uWet);',
+    '    vec2 wv=vec2(sin(fp.x*3.1+fp.z*1.7+uTime*.5)+sin(fp.x*7.3-fp.z*4.1),sin(fp.z*2.3-fp.x*2.9-uTime*.4)+sin(fp.z*6.1+fp.x*5.3))*(.0016+.005*uWet)*mix(1.,.16,KQ);',
     '    vec3 fn=normalize(vec3(wv.x,1.,wv.y));vec3 r2=reflect(md,fn);r2.y=abs(r2.y)+1e-4;',
     '    float Fz=mix(.012,.22,uWet);F=Fz+(1.-Fz)*pow(clamp(1.-dot(-md,fn),0.,1.),4.);',
     '    if(uWet<.01)rc=sky(r2);else{rc=skyStars(r2);if(uWet<.99)rc=mix(sky(r2),rc,uWet);}',
@@ -453,18 +459,18 @@
     '  if(wetf){',
     '    vec2 fcell=floor(fp.xz/vec2(CX,CZ));vec2 phw,pof;vec4 fcd=form(fcell,phw,pof);float pk=fLit*step(.012,abs(fcd.g-fcd.r));vec2 fcc=(fcell+.5)*vec2(CX,CZ)+pof;float ffl;float fL=litOf(fcell,fcc,ffl)*(fcd.g>=fcd.r?1.:.2);',
     '    vec2 fd=max(abs(fp.xz-fcc)-phw+vec2(BW),0.);float pool=exp(-dot(fd,fd)*3.6)/(1.+min(fcd.r,fcd.g)*.35);',
-    '    vec3 bg=uHor*.05+rc*F*.8+baseCol(fcd,fcc)*pool*(fL*.3+ffl*.6)*pk*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
+    '    rc*=mix(vec3(1.),vec3(.4,.78,1.3),KQ);vec3 bg=uHor*.05+rc*F*.8+mix(baseCol(fcd,fcc),fcd.g>=fcd.r?uUq:uDq,KQ)*pool*(fL*.3+ffl*.6)*pk*uCr.w*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
     // 巨棒腳邊地上那一圈光
     '    if(uG.w>.5){float gd=max(length(fp.xz-vec2(0.,uG.x))-uGw,0.);bg+=baseCol(vec4(0.,1.,0.,0.),vec2(0.,uG.x))*exp(-gd*gd*.9)*uGf.z*GPL;}',
     '    col+=tr0*fog(bg,tf+ta0,rd);',
     '  }',
     '  col=inC+inT*col;',
     // 亮的地方保住顏色：藍的再亮也還是藍，很亮很亮才往白走（原本每個顏色各算各的，亮藍會變粉藍）
-    '  float mx=max(col.r,max(col.g,col.b));float tm=1.-exp(-mx*1.5);col=mix(col*(tm/max(mx,1e-4)),vec3(.86,.94,1.)*tm,smoothstep(1.5,4.5,mx)*.9);',
+    '  float mx=max(col.r,max(col.g,col.b));float tm=1.-exp(-mx*1.5);col=mix(col*(tm/max(mx,1e-4)),uWp*tm,smoothstep(1.5,4.5,mx)*.9);',
     '  col=pow(col,vec3(.4545));',
     '  col*=mix(1.,.6,uDim);',
     '  float vg=1.-dot(uv*vec2(.62,.42),uv*vec2(.62,.42))*.5;col*=vg;',
-    '  col*=mix(1.,.4,smoothstep(.08,.7,uv.y));',
+    '  col*=mix(vec3(1.),.4*mix(vec3(1.),vec3(.8,1.04,1.45),KQ),smoothstep(.08,.7,uv.y));',
     // 景深：對焦在 uFocus 那麼遠。比它遠的越遠越糊（有上限），比它近的只糊一點點；天空只有貼著地平線那一條跟著糊，星星保持清楚
     '  float cz=(dep-uFocus)/dep;float coc=dep>0.?clamp((cz<0.?-cz*.12:max(cz-.08,0.)*1.15)*uAp,0.,1.):uAp*(1.-smoothstep(.1,.4,rd.y));',
     '  gl_FragColor=vec4(col,coc);',
@@ -495,7 +501,7 @@
     try { start(); try { localStorage.setItem(SEEN, SV); } catch (e2) { } } catch (e) { off(); }
   }
   // 第一次來的 Windows 電腦要準備幾秒，那幾秒剛好換頁的話會等它弄完才換得過去。所以留在這頁 3 秒才開始（底下的靜態圖一直都在）；準備過一次就有快取，馬上開始
-  var SEEN = 'ox-city', SV = '2', hold = 120;   // 著色器改過就把 SV 加一
+  var SEEN = 'ox-city', SV = '3', hold = 120;   // 著色器改過就把 SV 加一
   if (/Windows/.test(navigator.userAgent)) { hold = 3000; try { if (localStorage.getItem(SEEN) === SV) hold = 120; } catch (e) { } }
   if (document.readyState === 'complete') setTimeout(kick, hold); else window.addEventListener('load', function () { setTimeout(kick, hold); });
 
@@ -519,7 +525,7 @@
     '  vec4 c=texture2D(uT,uv);float R=uRes.y*.0085;float r=c.a*R;',
     '  float l=max(c.r,max(c.g,c.b));float w=1.+l*l*l*BOK;vec3 acc=c.rgb*w;',
     '  if(r>.7){',
-    '    float a0=h21(gl_FragCoord.xy)*6.283;',
+    '    float a0=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283;',
     '    for(int i=1;i<=18;i++){',
     '      float fi=float(i);float rr=sqrt(fi/18.)*r;float a=a0+fi*2.39996;',
     '      vec4 s=texture2D(uT,uv+vec2(cos(a),sin(a))*rr*px);',
@@ -530,6 +536,17 @@
     '    }',
     '  }',
     '  vec3 col=acc/w;',
+    '  if(r<=1.4){',
+    '    vec3 L3=vec3(.35,.5,.15);vec3 a1=texture2D(uT,uv+vec2(-1.,-1.)*px).rgb,a2=texture2D(uT,uv+vec2(1.,-1.)*px).rgb,a3=texture2D(uT,uv+vec2(-1.,1.)*px).rgb,a4=texture2D(uT,uv+px).rgb;',
+    '    float l1=dot(a1,L3),l2=dot(a2,L3),l3=dot(a3,L3),l4=dot(a4,L3),l0=dot(c.rgb,L3);float mn=min(l0,min(min(l1,l2),min(l3,l4))),mz=max(l0,max(max(l1,l2),max(l3,l4)));',
+    '    if(mz-mn>.012){',
+    '      vec2 d=vec2(-((l1+l2)-(l3+l4)),(l1+l3)-(l2+l4));float rd=max((l1+l2+l3+l4)*.03,.004);',
+    '      d=clamp(d/(min(abs(d.x),abs(d.y))+rd),-6.,6.)*px;',
+    '      vec3 A=.5*(texture2D(uT,uv+d*(-.1667)).rgb+texture2D(uT,uv+d*.1667).rgb);',
+    '      vec3 B=A*.5+.25*(texture2D(uT,uv-d*.5).rgb+texture2D(uT,uv+d*.5).rgb);float lb=dot(B,L3);',
+    '      col=mix(col,(lb<mn||lb>mz)?A:B,1.-smoothstep(.7,1.4,r));',
+    '    }',
+    '  }',
     '  if(uWarp>.003){',
     '    vec2 dv=(uv-.5)*uWarp*.05;vec3 z=col;',
     '    z.r+=texture2D(uT,uv-dv).r+texture2D(uT,uv-dv*2.).r;',
@@ -619,8 +636,21 @@
     mfaq:      { form: 7, y: 1.5, pitch: .06, speed: .5, foc: 18, dawn: .4, wet: 1, top: '#000000', hor: '#080203', glow: '#c08030' },
     moutro:    { form: 8, y: 3.6, pitch: .05, speed: .7, foc: 10, dawn: 1, top: '#000000', hor: '#0e0405', glow: '#ffc070' }
   };
+  // 12/23 永盛選的「冰藍」：只有柱子換顏色，背景（天空、地平線、地面）不動；會員那一邊維持黑金
+  // up／dn 漲跌柱子亮的地方、upd／dnd 暗的地方（要飽和，不然變灰）、glow 邊上的光、hl 邊上最亮的光、wp 最亮的白、clear 玻璃多透、fill 玻璃自己多亮、gain 發光倍數（淺色一定要夠亮，不亮就變灰）、pool 柱子照在地上和旁邊的光幾成
+  var BASE = { hl: '#bfe4ff', wp: '#eef8ff', clear: 0, fill: 0, gain: 1, pool: 1 };
+  var ICE = { up: '#c8eaff', dn: '#aee0ff', upd: '#5cbcff', dnd: '#43a4ff', glow: '#b8e2ff', hl: '#d8efff', wp: '#eaf7ff', clear: .88, fill: .42, gain: 2.7, pool: .4 };
+  // 每一段的柱子整體幾成亮：大面積的水晶（大道、階梯）太亮會搶字
+  var KG = { hero: 1, features: .5, learn: .22, gift: .5, numbers: .7, community: .7, faq: .8, outro: .6, partners: .5 };
   for (var k in SC) { var q0 = SC[k]; q0.top = hex(q0.top); q0.hor = hex(q0.hor); q0.glow = hex(q0.glow); if (q0.up) q0.up = hex(q0.up); if (q0.dn) q0.dn = hex(q0.dn); }
-  var UP = hex('#0f6cff'), DN = hex('#0a50e6'), UPM = hex('#ffb432'), DNM = hex('#c00f2c'), CORE = hex('#ffb44a');
+  var UP = hex('#0f6cff'), DN = hex('#0a50e6'), LK0 = pack(BASE), LK1 = pack(ICE), UPM = hex('#ffb432'), DNM = hex('#c00f2c'), CORE = hex('#ffb44a');
+
+  function mixc(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
+  function pack(L) { return { hl: hex(L.hl), wp: hex(L.wp), gs: [L.fill, L.gain, L.clear, L.pool], uq: hex(L.upd || '#000000'), dq: hex(L.dnd || '#000000') }; }
+  for (var k0 in SC) { var s0 = SC[k0]; s0.eg = s0.glow; s0.kg = 1; if (!KG[k0]) continue;
+    s0.up = hex(ICE.up); s0.dn = hex(ICE.dn); s0.kg = KG[k0];
+    s0.eg = /learn|gift|outro/.test(k0) ? mixc(hex(ICE.glow), s0.glow, .5) : hex(ICE.glow); // 這三段本來就有自己的光（青、金），邊上留一半
+  }
 
   /* ---- 狀態：T＝滑到哪一頁（目標）；F＝畫面上現在是哪個地方（開始換頁那一下就換；X＝換頁換到哪了、換之前是哪裡）；C＝鏡頭和天色現在的值，用固定的時間追上去（滑多快都一樣順） ---- */
   var T = { key: 'hero', dim: 0, member: 0 };
@@ -628,7 +658,7 @@
   var X = { on: 0, t: 0, w: 1, s: SC.hero, key: 'hero', row: 0, ft: 0 }, TDUR = 2.4, dived = false;
   // 每一頁換過去的方法（對應著色器的 wave()）
   var WAY = { hero: 6, mhero: 4, features: 9, learn: 1, gift: 7, member: 2, join: 2, numbers: 5, partners: 8, community: 4, faq: 6, outro: 3, mpartners: 8, 'm-learn': 1, 'm-tools': 7, 'm-t7': 9, 'm-perks': 5, mfaq: 6, moutro: 3 };
-  var C = { wet: 0, y: 6, pitch: -.3, y2: 6, pitch2: -.3, speed: .3, dawn: 0, dim: 0, top: [0, 0, 0], hor: [0, 0, 0], glow: [0, 0, 0], up: UP.slice(), dn: DN.slice(), lit: 0, litC: [0, 16], modeR: -10, mode: 0, x: 0, xb: 0, z: 0, t: 0, boost: 0, hw: 0, poff: 0, hd: 8, foc: 8 };
+  var C = { wet: 0, y: 6, pitch: -.3, y2: 6, pitch2: -.3, speed: .3, dawn: 0, dim: 0, top: [0, 0, 0], hor: [0, 0, 0], glow: [0, 0, 0], eg: [0, 0, 0], kg: 1, up: UP.slice(), dn: DN.slice(), lit: 0, litC: [0, 16], modeR: -10, mode: 0, x: 0, xb: 0, z: 0, t: 0, boost: 0, hw: 0, poff: 0, hd: 8, foc: 8 };
   var ALL_LIT = 260, CZ = 2.6, HP = Math.PI / 2;
   // 首屏立方體：TILT＝停下來的時候斜多少（正對著看只看得到一面，像一片板子），LOOK＝鏡頭從上面多斜往下看它，CUBE＝半邊長，CUBEY＝中心離地多高，KD＝在畫面上多大
   var TILT = .36, LOOK = .42, CUBE = 1.3, CUBEY = 2.25, KD = 2.9;
@@ -776,7 +806,7 @@
     F.key = key; F.s = s; F.t = 0;
     F.row = Math.round((C.z + (s.ahead || 0)) / CZ - .5);
     C.dawn = s.dawn; C.wet = s.wet || 0; X.on = 0;
-    for (var i = 0; i < 3; i++) { C.top[i] = s.top[i]; C.hor[i] = s.hor[i]; C.glow[i] = s.glow[i]; C.up[i] = (s.up || UP)[i]; C.dn[i] = (s.dn || DN)[i]; }
+    for (var i = 0; i < 3; i++) { C.top[i] = s.top[i]; C.hor[i] = s.hor[i]; C.glow[i] = s.glow[i]; C.eg[i] = s.eg[i]; C.kg = s.kg; C.up[i] = (s.up || UP)[i]; C.dn[i] = (s.dn || DN)[i]; }
   }
   // 換頁：同一批 K 棒照 WAY 那個方向，一格一格降下去再升成新的地方；鏡頭、天色慢慢跟過去
   function morph(key) {
@@ -851,7 +881,7 @@
     if (hero) { C.hd += (f.hd - C.hd) * k1; C.poff = f.poff * C.hw; if (tf < 0) tf = f.d; } else C.poff = 0;
     if (tf < 0) tf = s.foc || C.y * FOCK;
     C.foc += (tf - C.foc) * (1 - Math.exp(-dt / .3));
-    for (i = 0; i < 3; i++) { C.top[i] += (s.top[i] - C.top[i]) * kc; C.hor[i] += (s.hor[i] - C.hor[i]) * kc; C.glow[i] += (s.glow[i] - C.glow[i]) * kc; }
+    for (i = 0; i < 3; i++) { C.top[i] += (s.top[i] - C.top[i]) * kc; C.hor[i] += (s.hor[i] - C.hor[i]) * kc; C.glow[i] += (s.glow[i] - C.glow[i]) * kc; C.eg[i] += (s.eg[i] - C.eg[i]) * kc; if (!i) C.kg += (s.kg - C.kg) * kc; }
     for (i = 0; i < 3; i++) { C.up[i] += ((s.up || UP)[i] - C.up[i]) * kc; C.dn[i] += ((s.dn || DN)[i] - C.dn[i]) * kc; }
     C.dawn += (s.dawn - C.dawn) * kc; C.wet += ((s.wet || 0) - C.wet) * kc;
     C.speed += (vt - C.speed) * (1 - Math.exp(-dt / tau));
@@ -871,23 +901,28 @@
     // 燈：從 litC 往外一圈圈亮出去
     if (C.lit < 0) { if (!(hero && G.on && G.st === 'rise' && G.t < 1.2)) { C.lit = 0; C.litC[0] = 0; C.litC[1] = G.on ? G.z : C.z + 16; } }
     else if (C.lit < ALL_LIT) C.lit = Math.min(ALL_LIT, C.lit + dt * (26 + C.lit * .9));
+    else C.litC[1] = C.z + 16;
     // 會員：酒紅金從鏡頭腳下往外掃
     var mt = T.member ? 1 : 0;
     C.mode += (mt - C.mode) * (1 - Math.exp(-dt / .25));
     if (mt) C.modeR = Math.min(240, C.modeR + dt * 95); else C.modeR = Math.max(-10, C.modeR - dt * 160);
   }
 
-  var W = 0, H = 0, scale = 1, slow = 0;
+  var W = 0, H = 0, CW = 0, CH = 0, scale = 1, slow = 0;       // W、H＝算光的那張；CW、CH＝畫布
   function size() {
     var w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var s = Math.min(dpr, Math.sqrt(820000 / (w * h))) * scale;       // 最多畫 82 萬點，再多眼睛也分不出來
-    var nw = Math.max(64, Math.round(w * s)), nh = Math.max(64, Math.round(h * s));
-    if (nw !== W || nh !== H) { W = nw; H = nh; cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); target(); }
+    var s = Math.min(dpr, Math.sqrt(820000 / (w * h)));               // 最多畫 82 萬點，再多眼睛也分不出來
+    var nw = Math.max(64, Math.round(w * s * scale)), nh = Math.max(64, Math.round(h * s * scale)), cw = Math.max(64, Math.round(w * s)), ch = Math.max(64, Math.round(h * s));
+    if (nw === W && nh === H && (!dof || (cw === CW && ch === CH))) return;
+    W = nw; H = nh; target();
+    if (!dof) { cw = W; ch = H; }                                       // 沒有第二道的手機：直接畫在畫布上，畫布只好跟著變小
+    if (cw !== CW || ch !== CH) { CW = cw; CH = ch; cv.width = CW; cv.height = CH; }
   }
   function draw() {
     var s = F.s, cube = G.on && G.kind === 'cube', lo, top, hw;
     if (dof) gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.viewport(0, 0, W, H);
     gl.uniform1f(u('uFocus'), C.foc); gl.uniform1f(u('uAp'), dof ? AP : 0);
     gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uTime'), C.t % 3600);
     gl.uniform3f(u('uCam'), C.x, C.y, C.z); gl.uniform1f(u('uPitch'), C.pitch + C.poff); gl.uniform1f(u('uYaw'), Math.sin(C.t * .05) * .05 * (1 - C.hw));
@@ -904,12 +939,15 @@
     gl.uniform3f(u('uGs'), G.row, G.row, G.zon ? G.sink : 1); gl.uniform1f(u('uGz'), G.zon ? 1 : 0);
     var ga = cube ? Q.ang : 0; gl.uniform2f(u('uGr'), Math.cos(ga), Math.sin(ga));
     gl.uniform1f(u('uFace'), cube && atlasOk ? 1 : 0); gl.uniform1f(u('uSty'), Math.max(STY, 0)); gl.uniform4f(u('uFi'), Q.fi[0], Q.fi[1], Q.fi[2], Q.fi[3]);
+    var mm = Math.min(1, Math.max(0, C.mode));
+    gl.uniform3fv(u('uHl'), mixc(LK1.hl, LK0.hl, mm)); gl.uniform3fv(u('uWp'), mixc(LK1.wp, LK0.wp, mm)); gl.uniform4fv(u('uCr'), mixc(LK1.gs, LK0.gs, mm));
+    gl.uniform3fv(u('uEg'), C.eg); gl.uniform1f(u('uKg'), C.kg); gl.uniform3fv(u('uUq'), LK1.uq); gl.uniform3fv(u('uDq'), LK1.dq);
     gl.uniform1f(u('uWet'), C.wet); gl.uniform3fv(u('uCoreC'), CORE);
     gl.uniform3fv(u('uUp'), C.up); gl.uniform3fv(u('uDn'), C.dn); gl.uniform3fv(u('uUpM'), UPM); gl.uniform3fv(u('uDnM'), DNM);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (dof) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pg2);
-      gl.uniform1i(u2('uT'), 1); gl.uniform2f(u2('uRes'), W, H); gl.uniform1f(u2('uTime'), C.t % 3600); gl.uniform1f(u2('uWarp'), G.warp);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, CW, CH); gl.useProgram(pg2);
+      gl.uniform1i(u2('uT'), 1); gl.uniform2f(u2('uRes'), CW, CH); gl.uniform1f(u2('uTime'), C.t % 3600); gl.uniform1f(u2('uWarp'), G.warp);
       if (C.mode > .5) gl.uniform4f(u2('uFl'), 1, .86, .62, F.flash * .24); else gl.uniform4f(u2('uFl'), .5, .74, 1, F.flash * .24);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.useProgram(pg);
@@ -948,6 +986,7 @@
       var r = s.getBoundingClientRect(), top = r.top + window.pageYOffset;
       var st = s.querySelector('.scene');                                // 大景那一屏
       var sb = st ? st.getBoundingClientRect().bottom + window.pageYOffset : (key === 'outro' || key === 'moutro' ? top + r.height : top);
+      if (key === 'hero') sb = Math.max(sb, top + window.innerHeight * .75);
       secs.push({ key: key, top: top, bottom: top + r.height, stage: sb });
     }
     T.member = mode ? 1 : 0;

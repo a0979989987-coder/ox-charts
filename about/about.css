@@ -947,10 +947,10 @@ html { background: #000; }
 html[data-city="off"] #city { display: none; }
 html:not([data-city="off"]) .tint { display: none; }
 /* 3D 背景第一次打開要準備一陣子，還沒好之前先放同一個地方的靜態圖，好了再換成會動的 */
-html:not([data-city="off"]) body::before { content: ''; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; background: #000 url(img/city-f-l.webp) center / cover no-repeat; }
+html:not([data-city="off"]) body::before { content: ''; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; background: #000 url(img/city-f-l.webp?v=3) center / cover no-repeat; }
 html[data-mode="member"]:not([data-city="off"]) body::before { background-image: url(img/city-m-l.webp); }
 @media (max-aspect-ratio: 1/1) {
-  html:not([data-city="off"]) body::before { background-image: url(img/city-f-p.webp); }
+  html:not([data-city="off"]) body::before { background-image: url(img/city-f-p.webp?v=3); }
   html[data-mode="member"]:not([data-city="off"]) body::before { background-image: url(img/city-m-p.webp); }
 }
 html[data-city-ready] body::before { visibility: hidden; transition: visibility 0s 1.2s; }
@@ -1146,3 +1146,30 @@ html:not([data-bitget="off"]) [data-noex="bitget"] { display: none !important; }
 html[data-okx="off"] [data-ex="okx"] { display: none !important; }
 html[data-bitget="off"][data-okx="off"] [data-multi] { display: none !important; }
 html:not([data-bitget="off"][data-okx="off"]) [data-single] { display: none !important; }
+
+
+/* ===== 12/23 首屏的按鈕重做 ===== */
+/* 大標題是漸層字，黑影會疊在字上面變灰，拿掉才是乾淨的白 */
+.hero h1 { text-shadow: none; }
+/* 副標後面的柱子變亮了，字也要亮一點才看得清楚 */
+.hero-sub { color: #f1f5fb; text-shadow: 0 1px 9px rgba(0, 8, 24, .8), 0 0 3px rgba(0, 8, 24, .55); }
+/* 「加入 OX 會員」改成整塊香檳金：以前的邊線是用內陰影畫的，iPhone 上最上面那條會被切掉 */
+.btn-ghost, .btn-ghost:hover { background: #efd9a9; color: #17100a; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.btn-ghost:hover { background: #f6e6c0; }
+html[data-mode="member"] .btn:not(.btn-gold) { border: 1px solid rgba(255, 255, 255, .26); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* 三顆社群：LINE 官方＝綠底、LINE 社群＝白底＋一群人、Discord＝藍紫。三塊一看就不同 */
+.hero .soc-b { min-height: 82px; gap: 4px; border-radius: 18px; box-shadow: 0 8px 20px rgba(3, 16, 52, .22); }
+.hero .soc-b svg { width: 27px; height: 27px; }
+.hero .soc-b b { font-size: 15px; letter-spacing: .01em; }
+.hero .soc-b small { font-size: 12px; color: rgba(255, 255, 255, .94); }
+.hero .soc-b.line { background: #06c755; }
+.hero .soc-b.line2 { background: #fff; color: #0b2a18; }
+.hero .soc-b.line2 svg { color: #06b34c; }
+.hero .soc-b.line2 small { color: #47614f; }
+.hero .soc-b.dc { background: #5865f2; }
+.hero .soc-b, .hero .soc-b b, .hero .soc-b small { text-shadow: none; }
+
+/* 最後一段的水晶跟頁尾接的地方淡出去，不要一刀切 */
+html[data-city="on"] .foot { border-top-color: transparent; }
+html[data-city="on"] .foot::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 100%; height: 76px; background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
