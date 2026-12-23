@@ -16,6 +16,8 @@
   var gl = null;
   try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { }
   if (!gl) { root.setAttribute('data-city', 'off'); return; }
+  // 12/24 會員、報名頁也用這支：畫布上寫 data-place＝固定在哪個地方（不照滑動換頁）、data-gold＝金色水晶
+  var FIX = cv.getAttribute('data-place') || '', AU = cv.hasAttribute('data-gold'), HOLD = 0, RUSH = 0;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -34,7 +36,7 @@
     // 換頁：uTr＝（換到幾成 0～1、哪一種換法、正在換嗎），uFb／uFc＝換之前的那個地方（跟 uForm／uFa 一樣的意思）
     'uniform vec3 uTr;uniform float uFb;uniform vec3 uFc;',
     // 12/23 柱子換淺色。uHl 邊上最亮的光、uWp 亮到最後往哪個白、uEg 邊上的光、uUq／uDq 漲跌柱子暗處的顏色、uCr＝（玻璃自己多亮、發光倍數、多透、照在地上的光）、uKg 這一段整體幾成亮
-    'uniform vec3 uHl;uniform vec3 uWp;uniform vec3 uEg;uniform vec3 uUq;uniform vec3 uDq;uniform vec4 uCr;uniform float uKg;',
+    'uniform vec3 uHl;uniform vec3 uWp;uniform vec3 uEg;uniform vec3 uUq;uniform vec3 uDq;uniform vec4 uCr;uniform float uKg;uniform vec3 uRt;uniform vec3 uVt;',
     // 淺色的柱子，暗的地方要留飽和的藍，亮的地方才是淺色；不然淺色一暗就變灰。KQ＝0 是原本的算法（會員那邊）
     '#define KQ min(uCr.z*1.6,1.)',
     'vec3 rmp(vec3 s,vec3 b,bool up){s*=mix(1.,uKg,KQ);float i=max(s.r,max(s.g,s.b));return mix(s,i*mix(up?uUq:uDq,b/max(max(b.r,max(b.g,b.b)),1e-3),smoothstep(.03,.6,i)),KQ);}',
@@ -259,7 +261,7 @@
     '  vec3 R=env(rf)*F*ao;vec3 E=box2(rf,v)*(.07+.93*max(lit,gi*.5))*(chm+crn*CRN)*ao;',
     // 折進去
     '  float ior=mix(1.,IOR,nearK*gk);',
-    '  vec3 d1=refract(rd,nb,1./ior);if(dot(d1,n1)>-.03)d1=refract(rd,n1,1./ior);',
+    (FIX ? '  vec3 d1=refract(rd,n1,1./ior);' : '  vec3 d1=refract(rd,nb,1./ior);if(dot(d1,n1)>-.03)d1=refract(rd,n1,1./ior);'),
     '  d1=normalize(d1+vec3(1e-5,1e-5,1e-5));',
     '  vec3 n2;len=inbox(pl,d1,he,n2);vec3 p2=pl+d1*len;vec3 dA=d1;float lA=len;',
     '  vec3 d2=refract(d1,-n2,ior);',
@@ -271,7 +273,7 @@
     // 在裡面走越長越藍越深
     '  vec3 bn=base/max(base.r,max(base.g,base.b));bn=mix(bn,sqrt(bn),KQ);',
     '  vec3 sig=up?mix(vec3(SGA),vec3(SGB),bn):mix(vec3(SGA*1.3),vec3(SGB*1.8),bn);sig*=mix(1.,.45,gi*uFace)*mix(1.,.6,uCr.z);',
-    '  T=exp(-sig*min(len,3.))*(1.-F)*(1.-mix(EDK,1.,KQ)*chm);',
+    (FIX ? '  T=exp(-sig*min(len,3.))*(1.-F*.6)*(1.-chm*.5);' : '  T=exp(-sig*min(len,3.))*(1.-F)*(1.-mix(EDK,1.,KQ)*chm);'),
     // 玻璃自己的顏色：越厚越濃，左上亮、右下暗；漲的裡面有光，從頂端往下暈開
     '  float thick=(1.-exp(-len*2.4))*1.33;',
     '  float dg=cap?.6:clamp(.5-q.x*.22+q.y*.5,0.,1.);',
@@ -386,7 +388,7 @@
     '      vec3 T,po,dr;float len;if(gD<0.)gD=tb+tAcc;',
     '      vec3 gro=ro,grd=rd;if(gh){gro=lro;grd=lrd;}',
     '      vec3 E=glass(gro,grd,tb,tfb,n1,ctr,he,up,base,Lp,fl,tb+tOff+tAcc,gk,gp,T,po,dr,len);',
-    '      if(gh){po=gout(po)+gw;dr=normalize(gout(dr));}vec3 cq=gro+grd*tb-ctr;vec3 cd3=(1.-abs(cq/he))*he*sqrt(max(vec3(0.),1.-grd*grd))/((tb+tOff+tAcc)*1.29/uRes.y)+abs(n1)*99.+step(he,(gro-ctr)*sign(cq))*99.;float cov=mix(1.,clamp(min(cd3.x,min(cd3.y,cd3.z)),0.,1.),KQ);E*=cov;T=mix(vec3(1.),T,cov);if(cov<.5&&!gh){po=ro+rd*(tfb+.002);dr=rd;}',
+    '      if(gh){po=gout(po)+gw;dr=normalize(gout(dr));}vec3 cq=gro+grd*tb-ctr;vec3 cd3=(1.-abs(cq/he))*he*sqrt(max(vec3(0.),1.-grd*grd))/((tb+tOff+tAcc)*1.29/uRes.y)+abs(n1)*99.+step(he,(gro-ctr)*sign(cq))*99.;float cov=mix(1.,' + (FIX ? 'smoothstep(0.,1.8,min(cd3.x,min(cd3.y,cd3.z)))' : 'clamp(min(cd3.x,min(cd3.y,cd3.z)),0.,1.)') + ',KQ);E*=cov;T=mix(vec3(1.),T,cov);if(cov<.5&&!gh){po=ro+rd*(tfb+.002);dr=rd;}',
     '      float f=exp(-(tb*fm+tAcc)*fk)*smoothstep(FAR,FAR-14.,tb+tAcc);',
     '      col+=tr*(E*f+fogc*(1.-dot(T,vec3(.3333)))*(1.-f));tr*=T;clear=false;',
     '      if(max(tr.r,max(tr.g,tr.b))<mix(.04,.1,KQ)){tr=vec3(0.);break;}',
@@ -459,7 +461,7 @@
     '  if(wetf){',
     '    vec2 fcell=floor(fp.xz/vec2(CX,CZ));vec2 phw,pof;vec4 fcd=form(fcell,phw,pof);float pk=fLit*step(.012,abs(fcd.g-fcd.r));vec2 fcc=(fcell+.5)*vec2(CX,CZ)+pof;float ffl;float fL=litOf(fcell,fcc,ffl)*(fcd.g>=fcd.r?1.:.2);',
     '    vec2 fd=max(abs(fp.xz-fcc)-phw+vec2(BW),0.);float pool=exp(-dot(fd,fd)*3.6)/(1.+min(fcd.r,fcd.g)*.35);',
-    '    rc*=mix(vec3(1.),vec3(.4,.78,1.3),KQ);vec3 bg=uHor*.05+rc*F*.8+mix(baseCol(fcd,fcc),fcd.g>=fcd.r?uUq:uDq,KQ)*pool*(fL*.3+ffl*.6)*pk*uCr.w*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
+    '    rc*=mix(vec3(1.),uRt,KQ);vec3 bg=uHor*.05+rc*F*.8+mix(baseCol(fcd,fcc),fcd.g>=fcd.r?uUq:uDq,KQ)*pool*(fL*.3+ffl*.6)*pk*uCr.w*(fcell.y>=uGs.x&&fcell.y<=uGs.y&&fcell.x>=-uGz&&fcell.x<uGz?uGs.z:1.);',
     // 巨棒腳邊地上那一圈光
     '    if(uG.w>.5){float gd=max(length(fp.xz-vec2(0.,uG.x))-uGw,0.);bg+=baseCol(vec4(0.,1.,0.,0.),vec2(0.,uG.x))*exp(-gd*gd*.9)*uGf.z*GPL;}',
     '    col+=tr0*fog(bg,tf+ta0,rd);',
@@ -470,7 +472,7 @@
     '  col=pow(col,vec3(.4545));',
     '  col*=mix(1.,.6,uDim);',
     '  float vg=1.-dot(uv*vec2(.62,.42),uv*vec2(.62,.42))*.5;col*=vg;',
-    '  col*=mix(vec3(1.),.4*mix(vec3(1.),vec3(.8,1.04,1.45),KQ),smoothstep(.08,.7,uv.y));',
+    '  col*=mix(vec3(1.),.4*mix(vec3(1.),uVt,KQ),smoothstep(.08,.7,uv.y));',
     // 景深：對焦在 uFocus 那麼遠。比它遠的越遠越糊（有上限），比它近的只糊一點點；天空只有貼著地平線那一條跟著糊，星星保持清楚
     '  float cz=(dep-uFocus)/dep;float coc=dep>0.?clamp((cz<0.?-cz*.12:max(cz-.08,0.)*1.15)*uAp,0.,1.):uAp*(1.-smoothstep(.1,.4,rd.y));',
     '  gl_FragColor=vec4(col,coc);',
@@ -490,7 +492,9 @@
   var PX = gl.getExtension('KHR_parallel_shader_compile'), vs, fs, pg;
   function raw(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function off() { root.setAttribute('data-city', 'off'); }
+  cv.addEventListener('webglcontextlost', function () { root.removeAttribute('data-city-ready'); });
   function kick() {
+    if (FIX && window.OXHOLD) { window.OXHOLD = kick; return; }
     vs = raw(gl.VERTEX_SHADER, VS); fs = raw(gl.FRAGMENT_SHADER, FS);
     pg = gl.createProgram(); gl.attachShader(pg, vs); gl.attachShader(pg, fs); gl.linkProgram(pg);
     setTimeout(wait, 60);
@@ -501,7 +505,7 @@
     try { start(); try { localStorage.setItem(SEEN, SV); } catch (e2) { } } catch (e) { off(); }
   }
   // 第一次來的 Windows 電腦要準備幾秒，那幾秒剛好換頁的話會等它弄完才換得過去。所以留在這頁 3 秒才開始（底下的靜態圖一直都在）；準備過一次就有快取，馬上開始
-  var SEEN = 'ox-city', SV = '3', hold = 120;   // 著色器改過就把 SV 加一
+  var SEEN = FIX ? 'ox-city-in' : 'ox-city', SV = '4', hold = 120;   // 著色器改過就把 SV 加一
   if (/Windows/.test(navigator.userAgent)) { hold = 3000; try { if (localStorage.getItem(SEEN) === SV) hold = 120; } catch (e) { } }
   if (document.readyState === 'complete') setTimeout(kick, hold); else window.addEventListener('load', function () { setTimeout(kick, hold); });
 
@@ -615,6 +619,9 @@
      y 鏡頭高度、pitch 俯仰、speed 往前飛的速度、foc 對焦在多遠；有 rest 的是「飛到那個東西前面就停下來」（大門、圓圈），ahead＝那個東西放在前面多遠 */
   function hex(h) { return [Math.pow(parseInt(h.slice(1, 3), 16) / 255, 2.2), Math.pow(parseInt(h.slice(3, 5), 16) / 255, 2.2), Math.pow(parseInt(h.slice(5, 7), 16) / 255, 2.2)]; }
   var SC = {
+    // 12/24 會員頁＝金色大道、報名頁＝冰藍大道。pitch 會照黑卡的位置重算（aim）
+    vip:       { form: 1, y: 3.0, yw: 4.6, pitch: -.16, speed: .55, foc: 14, dawn: .8, top: '#000000', hor: '#0c0703', glow: '#ffcf80' },
+    event:     { form: 1, y: 3.0, yw: 4.6, pitch: -.16, speed: .55, foc: 14, dawn: .8, top: '#000000', hor: '#01040c', glow: '#5ab4ff' },
     hero:      { form: 9, y: 6, pitch: -.3, speed: .5, foc: 8, dawn: .3, top: '#000000', hor: '#01030a', glow: '#0a50e0' },
     features:  { form: 1, y: 2.3, pitch: .09, speed: 3.6, foc: 14, dawn: .7, top: '#000000', hor: '#01030a', glow: '#0a5cff' },
     learn:     { form: 2, y: 4.2, pitch: .15, speed: 1.7, foc: 12, dawn: .4, top: '#000000', hor: '#010809', glow: '#10c0c8' },
@@ -640,20 +647,23 @@
   // up／dn 漲跌柱子亮的地方、upd／dnd 暗的地方（要飽和，不然變灰）、glow 邊上的光、hl 邊上最亮的光、wp 最亮的白、clear 玻璃多透、fill 玻璃自己多亮、gain 發光倍數（淺色一定要夠亮，不亮就變灰）、pool 柱子照在地上和旁邊的光幾成
   var BASE = { hl: '#bfe4ff', wp: '#eef8ff', clear: 0, fill: 0, gain: 1, pool: 1 };
   var ICE = { up: '#c8eaff', dn: '#aee0ff', upd: '#5cbcff', dnd: '#43a4ff', glow: '#b8e2ff', hl: '#d8efff', wp: '#eaf7ff', clear: .88, fill: .42, gain: 2.7, pool: .4 };
+  // 12/24 金色水晶（會員頁）：跟冰藍同一種透明玻璃，暗的地方要留飽和的橘金，不然會變卡其色
+  var GOLD = { up: '#ffcf74', dn: '#ffb648', upd: '#ff9810', dnd: '#f47a06', glow: '#ffc55c', hl: '#ffe9ba', wp: '#fff7e2', clear: .88, fill: .26, gain: 2.7, pool: .55 };
   // 每一段的柱子整體幾成亮：大面積的水晶（大道、階梯）太亮會搶字
-  var KG = { hero: 1, features: .5, learn: .22, gift: .5, numbers: .7, community: .7, faq: .8, outro: .6, partners: .5 };
+  var KG = { vip: 1, event: .62, hero: 1, features: .5, learn: .22, gift: .5, numbers: .7, community: .7, faq: .8, outro: .6, partners: .5 };
   for (var k in SC) { var q0 = SC[k]; q0.top = hex(q0.top); q0.hor = hex(q0.hor); q0.glow = hex(q0.glow); if (q0.up) q0.up = hex(q0.up); if (q0.dn) q0.dn = hex(q0.dn); }
-  var UP = hex('#0f6cff'), DN = hex('#0a50e6'), LK0 = pack(BASE), LK1 = pack(ICE), UPM = hex('#ffb432'), DNM = hex('#c00f2c'), CORE = hex('#ffb44a');
+  var UP = hex('#0f6cff'), DN = hex('#0a50e6'), LK0 = pack(AU ? GOLD : BASE), LK1 = pack(ICE), UPM = hex(AU ? GOLD.up : '#ffb432'), DNM = hex(AU ? GOLD.dn : '#c00f2c'), CORE = hex('#ffb44a');
 
   function mixc(a, b, t) { return a.map(function (v, i) { return v + (b[i] - v) * t; }); }
   function pack(L) { return { hl: hex(L.hl), wp: hex(L.wp), gs: [L.fill, L.gain, L.clear, L.pool], uq: hex(L.upd || '#000000'), dq: hex(L.dnd || '#000000') }; }
   for (var k0 in SC) { var s0 = SC[k0]; s0.eg = s0.glow; s0.kg = 1; if (!KG[k0]) continue;
     s0.up = hex(ICE.up); s0.dn = hex(ICE.dn); s0.kg = KG[k0];
+    if (k0 === 'vip') { s0.up = hex(GOLD.up); s0.dn = hex(GOLD.dn); s0.eg = hex(GOLD.glow); continue; }
     s0.eg = /learn|gift|outro/.test(k0) ? mixc(hex(ICE.glow), s0.glow, .5) : hex(ICE.glow); // 這三段本來就有自己的光（青、金），邊上留一半
   }
 
   /* ---- 狀態：T＝滑到哪一頁（目標）；F＝畫面上現在是哪個地方（開始換頁那一下就換；X＝換頁換到哪了、換之前是哪裡）；C＝鏡頭和天色現在的值，用固定的時間追上去（滑多快都一樣順） ---- */
-  var T = { key: 'hero', dim: 0, member: 0 };
+  var T = { key: FIX && SC[FIX] ? FIX : 'hero', dim: 0, member: FIX && AU ? 1 : 0 };
   var F = { key: '', s: SC.hero, t: 0, row: 0, flash: 0, bz: 0 };
   var X = { on: 0, t: 0, w: 1, s: SC.hero, key: 'hero', row: 0, ft: 0 }, TDUR = 2.4, dived = false;
   // 每一頁換過去的方法（對應著色器的 wave()）
@@ -737,6 +747,7 @@
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u('uFaces'), 2);
+    if (NOCUBE) return;
     try { atlas = document.createElement('canvas'); atlas.width = 2048; atlas.height = 1024; ag = atlas.getContext('2d'); } catch (e) { ag = null; }
     if (!ag) return;
     for (var i = 0; i < 6; i++) tile(i);
@@ -844,6 +855,7 @@
     var k1 = 1 - Math.exp(-dt / .55), k2 = 1 - Math.exp(-dt / .4), kc = 1 - Math.exp(-dt / .7), i;
     C.dim += (T.dim - C.dim) * (1 - Math.exp(-dt / .45));
     C.boost += (0 - C.boost) * (1 - Math.exp(-dt / .5));
+    if (RUSH) { RUSH += dt; C.boost = 58 * ez((RUSH - 1) / .7); k1 = k2 = 1 - Math.exp(-dt / .12); }
     var vt = 0, tau = .35, free = true, d = G.on ? G.z - G.hw - C.z : 1e3, tf = -1;   // d＝鏡頭到巨棒正面還有多遠
     if (G.st === 'dive') {
       G.t += dt;
@@ -870,7 +882,7 @@
     }
     var s = F.s, hero = F.key === 'hero', f = hero ? fit() : null;
     if (free) {
-      var ty = hero ? f.y : s.y, tp = hero ? -LOOK : s.pitch;
+      var ty = hero ? f.y : s.yw && cv.clientWidth > cv.clientHeight ? s.yw : s.y, tp = hero ? -LOOK : s.pitch;
       C.y2 += (ty - C.y2) * k1; C.y += (C.y2 - C.y) * k2;            // 兩段追：起步和停下都是緩的
       C.pitch2 += (tp - C.pitch2) * k1; C.pitch += (C.pitch2 - C.pitch) * k2;
       C.xb += ((C.y > 9.4 ? s.x || 0 : 0) - C.xb) * k1;            // 飛得比 K 棒高了才往旁邊挪，不會擦到
@@ -902,6 +914,7 @@
     if (C.lit < 0) { if (!(hero && G.on && G.st === 'rise' && G.t < 1.2)) { C.lit = 0; C.litC[0] = 0; C.litC[1] = G.on ? G.z : C.z + 16; } }
     else if (C.lit < ALL_LIT) C.lit = Math.min(ALL_LIT, C.lit + dt * (26 + C.lit * .9));
     else C.litC[1] = C.z + 16;
+    if (RUSH) { var ru = ez((RUSH - 1.12) / .62); C.litC[0] = 0; C.litC[1] = C.z + 40; C.lit = 58 * (1 - ru) + .01; C.dawn = s.dawn * (1 + ru * 1.4); }   // 光一排一排往前收，收進黑卡
     // 會員：酒紅金從鏡頭腳下往外掃
     var mt = T.member ? 1 : 0;
     C.mode += (mt - C.mode) * (1 - Math.exp(-dt / .25));
@@ -941,7 +954,7 @@
     gl.uniform1f(u('uFace'), cube && atlasOk ? 1 : 0); gl.uniform1f(u('uSty'), Math.max(STY, 0)); gl.uniform4f(u('uFi'), Q.fi[0], Q.fi[1], Q.fi[2], Q.fi[3]);
     var mm = Math.min(1, Math.max(0, C.mode));
     gl.uniform3fv(u('uHl'), mixc(LK1.hl, LK0.hl, mm)); gl.uniform3fv(u('uWp'), mixc(LK1.wp, LK0.wp, mm)); gl.uniform4fv(u('uCr'), mixc(LK1.gs, LK0.gs, mm));
-    gl.uniform3fv(u('uEg'), C.eg); gl.uniform1f(u('uKg'), C.kg); gl.uniform3fv(u('uUq'), LK1.uq); gl.uniform3fv(u('uDq'), LK1.dq);
+    gl.uniform3fv(u('uEg'), C.eg); gl.uniform1f(u('uKg'), C.kg); gl.uniform3fv(u('uUq'), AU ? LK0.uq : LK1.uq); gl.uniform3fv(u('uDq'), AU ? LK0.dq : LK1.dq); gl.uniform3fv(u('uRt'), AU ? [1.2, .86, .5] : [.4, .78, 1.3]); gl.uniform3fv(u('uVt'), AU ? [1.25, 1., .78] : [.8, 1.04, 1.45]);
     gl.uniform1f(u('uWet'), C.wet); gl.uniform3fv(u('uCoreC'), CORE);
     gl.uniform3fv(u('uUp'), C.up); gl.uniform3fv(u('uDn'), C.dn); gl.uniform3fv(u('uUpM'), UPM); gl.uniform3fv(u('uDnM'), DNM);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -966,16 +979,20 @@
     if (nfr >= 40) { avg = acc / nfr * 1000; acc = 0; nfr = 0; if (avg > 24 && scale > .5) { slow++; if (slow >= 2) { scale *= .8; slow = 0; size(); } } else slow = 0; }
     if (reduce && T.key !== F.key) { place(T.key); for (var q = 0; q < 160; q++) step(.05); }   // 設定「減少動態效果」的人：直接擺好，不演過場
     step(dt); draw();
-    if (document.hidden || reduce) return;
+    if (document.hidden || reduce || HOLD) return;
     // 沒在滑的時候一秒約 60 張（120Hz 的手機省一半）；在滑、鏡頭在飛的時候照螢幕跑滿
     raf = 1; if (t - lt > 2500) setTimeout(function () { requestAnimationFrame(frame); }, 10); else requestAnimationFrame(frame);
   }
-  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  function tilt(f) { return -Math.atan((1 - 2 * Math.max(.12, Math.min(.7, f))) / 1.55); }   // 地平線放在畫面由上往下 f 的地方，鏡頭要低頭幾度
+  function settle() { var s = SC[FIX]; if (!s) return; HOLD = window.OXHOLD ? 1 : 0; if (window.OXFX && window.OXFX.f) s.pitch = tilt(window.OXFX.f); place(FIX); C.y = C.y2 = s.yw && cv.clientWidth > cv.clientHeight ? s.yw : s.y; C.pitch = C.pitch2 = s.pitch; C.foc = s.foc; C.speed = s.speed; C.hw = 0; C.lit = ALL_LIT; if (AU) { C.mode = 1; C.modeR = 240; } }
+  if (FIX) settle();
+  function wake() { if (!raf && !HOLD) { last = 0; raf = requestAnimationFrame(frame); } }
 
   /* ---- 現在滑到哪一頁。每頁開頭的大標題那一屏背景全亮，內容卡片進到畫面中間只暗一點點。
      首屏比較特別：立方體那一格滑到畫面上面四分之一，就算離開首屏（鏡頭鑽進立方體） ---- */
   var secs = [], ly = 0, lt = 0;
   function measure() {
+    if (FIX) return;
     secs = [];
     var mode = root.getAttribute('data-mode') === 'member';
     var list = document.querySelectorAll('main > section');
@@ -1015,7 +1032,7 @@
     locate(); wake();
   }
   root.setAttribute('data-city', 'on');                              // 先開，網頁才會把立方體那一格排出來給 measure 量
-  if (document.querySelector('main > section')) {
+  if (!FIX && document.querySelector('main > section')) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('load', measure);
     if (window.MutationObserver) new MutationObserver(function () { setTimeout(function () { measure(); if (T.key !== F.key) wake(); }, 60); }).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
@@ -1032,6 +1049,9 @@
 
   // 測試用：go＝像滑過去一樣（會鑽）、jump＝直接擺到那個地方、snap＝快轉到停下來的樣子
   window.OXCITY = {
+    aim: function (f) { var s = SC[FIX]; if (!s) return; s.pitch = tilt(f); if (!shown || reduce) C.pitch = C.pitch2 = s.pitch; wake(); },   // 地平線對準黑卡
+    rush: function (on) { if (reduce) return; RUSH = on ? 1 : 0; if (!on) { C.boost = 0; C.speed = 0; C.lit = 0; C.litC[0] = 0; C.litC[1] = C.z + 15; } wake(); },
+    hold: function (on) { HOLD = on ? 1 : 0; if (!on) wake(); },
     go: function (key, dim, member) { T.key = key; T.dim = dim || 0; T.member = member ? 1 : 0; wake(); },
     jump: function (key, member) { T.key = key; T.member = member ? 1 : 0; G.on = 0; G.st = 'off'; G.kind = ''; G.zon = 0; F.flash = 0; place(key); C.lit = ALL_LIT; wake(); },
     snap: function (n) { for (var i = 0; i < (n || 400); i++) step(.05); draw(); },

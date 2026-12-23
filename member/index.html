@@ -2,11 +2,11 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="ox-build" content="1798042345813" />
+    <meta name="ox-build" content="1798067382586" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co https://*.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co wss://zczdxepbrczuyoobafep.supabase.co https://api.alternative.me https://bitget.com https://*.bitget.com wss://bitget.com wss://*.bitget.com https://binance.com https://*.binance.com wss://binance.com wss://*.binance.com https://binance.vision https://*.binance.vision wss://binance.vision wss://*.binance.vision https://binancefuture.com https://*.binancefuture.com wss://binancefuture.com wss://*.binancefuture.com https://okx.com https://*.okx.com wss://okx.com wss://*.okx.com https://bybit.com https://*.bybit.com wss://bybit.com wss://*.bybit.com https://bingx.com https://*.bingx.com wss://bingx.com wss://*.bingx.com https://kraken.com https://*.kraken.com wss://kraken.com wss://*.kraken.com https://coinbase.com https://*.coinbase.com wss://coinbase.com wss://*.coinbase.com https://gateio.ws https://*.gateio.ws wss://gateio.ws wss://*.gateio.ws https://hyperliquid.xyz https://*.hyperliquid.xyz wss://hyperliquid.xyz wss://*.hyperliquid.xyz; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#05060a" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description" content="OX Trading 會員：用老師的連結註冊交易所、完成 KYC、帳戶有 100 USDT，系統自動開通，每 30 天自動複查。直播回放、進階教材、雙極會員系列、會員指標、Discord 會員頻道。" />
     <link rel="icon" type="image/png" sizes="64x64" href="../icons/favicon-64.png?v=1127" />
     <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=1127" />
@@ -26,20 +26,24 @@
     <!-- /分享預覽 -->
     <!-- 12/10 會員頁從圖表 App 搬出來，自己一頁 -->
     <script src="../sw-clean.js"></script>
-    <script type="module" crossorigin src="../assets/member-Diy1IP6E.js"></script>
+    <script src="./pre.js?v=1224"></script>
+    <script type="module" crossorigin src="../assets/member-PtLgsbnW.js"></script>
     <link rel="modulepreload" crossorigin href="../assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="../assets/react-KEMAEj3_.js">
     <link rel="modulepreload" crossorigin href="../assets/clubApi-DMnm6HPZ.js">
     <link rel="modulepreload" crossorigin href="../assets/clubBits-CERlKjQh.js">
     <link rel="modulepreload" crossorigin href="../assets/bits-DbAFkah0.js">
-    <link rel="modulepreload" crossorigin href="../assets/fxbridge-DNs8j1L5.js">
+    <link rel="modulepreload" crossorigin href="../assets/touch-BnsNYHVD.js">
     <link rel="stylesheet" crossorigin href="../assets/bits-B8WI_Wc-.css">
+    <link rel="stylesheet" crossorigin href="../assets/touch-Dg22HpZu.css">
     <link rel="stylesheet" crossorigin href="../assets/member-CO9Db7Si.css">
   </head>
-  <body class="site">
-    <!-- 12/10 原本 ox-links 會員頁的星系（public/member/fx.js 照搬，WebGL）：在黑卡正後面，按「註冊成為 OX 會員」整個被吸進黑卡 -->
-    <canvas id="fx" aria-hidden="true"></canvas>
+  <body class="site cr">
+    <!-- 12/24 背景換成跟官網首頁同一支水晶柱子（about/city.js），會員頁是金色：data-place＝固定在哪個地方、data-gold＝金色。
+         按「註冊成為 OX 會員」整條大道的光收進黑卡：接法在 member/cityfx.js。原本的星系是 member/fx.js，還留著 -->
+    <canvas id="city" data-place="vip" data-gold aria-hidden="true"></canvas>
     <div id="root"></div>
-    <script src="./fx.js?v=1222" defer></script>
+    <script src="../about/city.js?v=1224" defer></script>
+    <script src="./cityfx.js?v=1224" defer></script>
   </body>
 </html>
