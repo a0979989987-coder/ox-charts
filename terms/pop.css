@@ -1,0 +1,48 @@
+/* 點一下名詞跳出來的小卡，還有文字裡的點點底線。網站靜態頁和 App 共用（App 淺色、深色主題都看得清楚） */
+/* 用 !important：每個畫面的泡泡都有自己的連結顏色，名詞要跟真的網址分得出來。分開寫是因為 iPhone 的 Safari 不吃合在一行的寫法 */
+.tmw { color: inherit !important; text-decoration-line: underline !important; text-decoration-style: dotted !important; text-decoration-color: rgba(63, 173, 243, .85) !important; text-decoration-thickness: 1.5px !important; text-underline-offset: .22em; cursor: help; -webkit-tap-highlight-color: transparent; }
+.tmw:hover { text-decoration-style: solid !important; }
+.tmw:focus-visible { outline: 2px solid #36a9f2; outline-offset: 2px; border-radius: 4px; }
+
+.tmp-wrap { position: fixed; inset: 0; z-index: 99990; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+.tmp-wrap[hidden] { display: none; }
+.tmp-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); opacity: 0; transition: opacity .22s ease; }
+.tmp-box {
+  --h: #5cc8ff;
+  position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 82vh; max-height: 82dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: #12161d; color: #f1f3f6;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .09); outline: 0;
+  transform: translateY(102%); transition: transform .26s cubic-bezier(.2, .8, .3, 1); font-size: 16px; line-height: 1.65; text-align: left;
+}
+.tmp-wrap.on .tmp-dim { opacity: 1; }
+.tmp-wrap.on .tmp-box { transform: none; }
+.tmp-grab { width: 38px; height: 4px; margin: 9px auto 4px; border-radius: 2px; background: rgba(255, 255, 255, .22); }
+.tmp-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0 -18px; padding: 8px 60px 8px 18px; background: #12161d; }
+.tmp-n { font-size: 21px; line-height: 1.35; font-weight: 700; color: var(--h); }
+.tmp-aka { font-size: 13px; color: #98a1ae; }
+.tmp-x { position: absolute; right: 12px; top: 4px; width: 40px; height: 40px; border: 0; border-radius: 50%; padding: 0; font: 400 15px/40px sans-serif; color: #dfe4ea; background: rgba(255, 255, 255, .09); cursor: pointer; }
+.tmp-one { margin: 2px 0 12px; font-size: 17px; font-weight: 600; line-height: 1.6; }
+.tmp-pic { margin: 0 0 12px; border-radius: 12px; overflow: hidden; background: #0d1118; }
+.tmp-pic svg { display: block; width: 100%; height: auto; }
+.tmp-pic .tmrun .tmk { animation: tmp-k .24s linear var(--d) both; transform-origin: 0 var(--o); }
+.tmp-pic .tmrun .tmm { animation: tmp-m .3s ease-out var(--d) both; }
+@keyframes tmp-k { from { opacity: 0; transform: scaleY(0); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes tmp-m { from { opacity: 0; } to { opacity: 1; } }
+.tmp-p { margin: 0 0 10px; color: #cfd5dd; }
+.tmp-w b { margin-right: 8px; padding: 2px 8px; border-radius: 6px; font-size: 13px; color: #ff9f98; background: rgba(255, 123, 114, .14); }
+.tmp-ol { margin: -4px 0 12px; padding: 0; list-style: none; counter-reset: n; color: #cfd5dd; }
+.tmp-ol li { counter-increment: n; position: relative; padding-left: 32px; margin: 8px 0; }
+.tmp-ol li::before { content: counter(n); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; text-align: center; font-size: 13px; line-height: 22px; font-weight: 800; color: #0b0d12; background: var(--h); }
+.tmp-rel { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
+.tmp-rel button { font: inherit; font-size: 14px; line-height: 1.4; padding: 7px 13px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .16); color: #dfe4ea; background: none; cursor: pointer; }
+.tmp-more { display: block; padding: 12px; border-radius: 12px; text-align: center; font-size: 15px; font-weight: 600; text-decoration: none; color: #f1f3f6; background: rgba(255, 255, 255, .08); }
+
+/* 電腦：貼在那個字旁邊，不蓋住整頁 */
+.tmp-wrap.side { pointer-events: none; }
+.tmp-wrap.side .tmp-dim { background: none; pointer-events: auto; }
+.tmp-wrap.side .tmp-box { right: auto; bottom: auto; width: 360px; border-radius: 16px; pointer-events: auto; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 18px 60px rgba(0, 0, 0, .55); opacity: 0; transform: translateY(6px); transition: opacity .16s ease, transform .16s ease; font-size: 15px; }
+.tmp-wrap.side.on .tmp-box { opacity: 1; transform: none; }
+.tmp-wrap.side .tmp-grab { display: none; }
+.tmp-wrap.side .tmp-top { padding-top: 14px; }
+.tmp-wrap.side .tmp-x { top: 9px; }
+@media (prefers-reduced-motion: reduce) { .tmp-dim, .tmp-box, .tmp-wrap.side .tmp-box { transition: none; } }
