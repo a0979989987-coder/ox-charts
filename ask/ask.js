@@ -328,6 +328,8 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
 
   // ── 小球：拖得動、放手靠邊、記得位置 ──
   var pos = Object.assign({ side: 'r', y: 1 }, mem('ball') || {}), drag = null, probe = h('div', { style: 'position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)' }); wrap.append(probe); if (mem('seen')) ball.classList.add('seen');
+  // 「問問題」那塊標籤：打開頁面先給看 4 秒，往下滑就收起來不擋字，回到最上面再出來
+  var t0 = Date.now(), dn = false; window.addEventListener('scroll', function () { var d = window.scrollY > 160 && Date.now() - t0 > 4000; if (d !== dn) { dn = d; ball.classList.toggle('dn', d); } }, { passive: true });
   function area() { var w = ROOT.clientWidth, sb = parseFloat(getComputedStyle(probe).paddingBottom) || 0; return { l: 14, r: w - 70, t: 74, b: Math.max(80, window.innerHeight - 78 - sb) }; }
   function at(x, y) { ball.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)'; ball._x = x; ball._y = y; }
   function place() { var a = area(); ball.classList.toggle('l', pos.side === 'l'); at(pos.side === 'l' ? a.l : a.r, a.t + (a.b - a.t) * Math.min(1, Math.max(0, pos.y))); }
