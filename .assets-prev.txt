@@ -54,7 +54,7 @@ FearGreed-BKvHgvUw.js
 FearGreed-hXJczGbJ.css
 feed-CdsLrSiA.js
 fxbridge-DNs8j1L5.js
-gift-Bt7LKq2N.js
+gift-DE7qsqe0.js
 guessApi-BF_KLBNG.js
 Gurus-1otaBX3I.css
 Gurus-BW1o3KaR.js
