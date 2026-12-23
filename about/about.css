@@ -1173,3 +1173,29 @@ html[data-mode="member"] .btn:not(.btn-gold) { border: 1px solid rgba(255, 255, 
 /* 最後一段的水晶跟頁尾接的地方淡出去，不要一刀切 */
 html[data-city="on"] .foot { border-top-color: transparent; }
 html[data-city="on"] .foot::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 100%; height: 76px; background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
+
+/* ===== 12/23 柱子變亮以後，疊在柱子上的小字要看得清楚 ===== */
+/* 3D 還沒準備好時墊的是第一屏的靜態圖，往下滑就整張調暗（3D 好了以後，內容段自己會調暗） */
+html:not([data-city="off"]):not([data-city-ready]) body::before { transition: filter .5s; }
+html:has(.nav.solid):not([data-city="off"]) body::before { filter: brightness(.4); }   /* 3D 淡入的時候也要維持暗的，不然會閃一下 */
+/* 沒有底色、直接疊在城市上的小字：亮一點，加暗影 */
+.tabs button:not([aria-selected="true"]) { color: #b3bac5; }
+.tabs button, .num span, .row small, .ans p { text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 0 14px rgba(0, 0, 0, .75); }
+.num span, .row small { color: #c3c9d2; }
+.num b, .row b, .qa summary { text-shadow: 0 1px 12px rgba(0, 0, 0, .65); }
+.ans p { color: #c8cdd6; }
+/* 學習三步跟上面的影片卡同一種深色底 */
+.trio { background: rgba(7, 9, 14, .82); }
+.tile .tn { color: #86a9cc; }
+.tile span:last-child { color: #b9c0ca; }
+/* 常見問題整塊墊深色，答案打開很長，不管停在城市哪裡都看得清楚 */
+.qa { background: rgba(6, 8, 13, .78); border-radius: 18px; padding: 0 20px; }
+.qa details:first-child { border-top: 0; }
+.qa details:last-child { border-bottom: 0; }
+/* 第一屏最下面：標籤那排後面淡淡壓暗，兩邊的柱子不搶字 */
+#features .tabs { background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .62) 45%); }
+.sec .head.c .lede { color: #d9dde4; text-shadow: 0 1px 4px rgba(0, 0, 0, .85), 0 0 18px rgba(0, 0, 0, .85); }
+.partners .fine, .gift .fine, .partners .fine a { color: #cdd2da; }
+/* 卡片裡最小的字、頁尾的風險聲明 */
+.bxp-tx small, .ex-row small { color: #a0a7b2; }
+.risk p, .copy, .fbrand p { color: #8d939d; }

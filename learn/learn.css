@@ -47,6 +47,9 @@ h2 { font-size: 28px; line-height: 1.3; margin: 6px 0 0; }
 .vid:has(.vid-cap) .play { top: calc(50% - 21px); }
 .vid-cap { display: block; padding: 11px 14px; font-size: 14px; line-height: 20px; }
 .vid:active { transform: scale(.99); }
+.vids { display: grid; gap: 14px; margin-top: 18px; }
+.vids .vid { margin-top: 0; }
+@media (min-width: 720px) { .vids { grid-template-columns: 1fr 1fr; } }
 .lnk { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; color: var(--link); font-size: 16px; }
 .lnk i { font-style: normal; font-size: 20px; line-height: 1; }
 
@@ -85,3 +88,5 @@ h2 { font-size: 28px; line-height: 1.3; margin: 6px 0 0; }
 @media (max-width: 760px) { .lb-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lb-img { transition: none; } }
 .guide-go { margin-top: 16px; }
+/* 手機：名字一行、說明在下面，不要擠成一條細長的 */
+@media (max-width: 640px) { .guide-go { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; } .guide-go span { grid-column: 1; line-height: 1.65; } .guide-go i { grid-column: 2; grid-row: 1 / 3; } }

@@ -2,7 +2,7 @@
    這個檔是產生的，不要直接改。原始檔在 工程/智能客服_1223，改完照那裡的 筆記.md 重新產生 */
 (function () {
 'use strict';
-window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=784b5041', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
+window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=a81b7018', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
 // 問答引擎：不用 AI、不連網路，全部在使用者的手機上比對。Node 和瀏覽器共用，不碰畫面
 // create(brain) → { ask(字, ctx), search(字), entry(id), norm, feats }
 function create(BR, opt = {}) {
@@ -131,6 +131,37 @@ function create(BR, opt = {}) {
   const GR = r => E[r.i].g || r.id;
   function sure(R) { const t = R[0], g = R.find(r => GR(r) !== GR(t)), x = [1, t.s, t.m, t.m2, t.u, t.s - (g?.s || 0), t.un, Math.log(t.Q)]; return 1 / (1 + Math.exp(-x.reduce((a, v, j) => a + v * BR.cal[j], 0))); }
 
+  // ── 指標 ──（189 個另外放一張表 BR.ind，問到名字才查，不參加一般題目的比對，原本答得對的不會被影響）
+  const IT = BR.ind, IR = {}, IA = [], VE = {}, LTR = IT && new RegExp(IT.light, 'g'), dash = s => s.replace(/([a-z])-(?=[a-z])/g, '$1 ').replace(/分布/g, '分佈');
+  if (IT) { IT.rows.forEach((r, o) => { r.o = o; IR['ind:' + r.i] = r; for (const a of r.a) { const k = /^\?*/.exec(a)[0].length; IA.push([a.slice(k), r, k]); } }); IA.sort((a, b) => b[0].length - a[0].length || a[2] - b[2]); }
+  function entry(id) {
+    if (ID[id] !== undefined) return E[ID[id]]; if (!IT || !id) return undefined; if (VE[id]) return VE[id]; const r = IR[id], t = !r && IT.topics.find(t => 'indt:' + t.k === id);
+    if (r) return VE[id] = { id, kind: 'ind', c: '指標', t: r.t, a: r.d + '。\n' + (r.g ? IT.gate[r.g] + '\n' : '') + IT.how.replace('{q}', r.q), full: r.f === undefined ? undefined : IT.faq[r.f], next: r.n, btn: IT.btn };
+    if (id.startsWith('indm:')) { const l = id.slice(5).split(',').map(x => IR['ind:' + x]).filter(Boolean); if (l.length > 1) return VE[id] = { id, kind: 'ind', c: '指標', t: l.map(x => x.t).join('、'), a: l.map(x => x.t + '：' + x.d + '。').join('\n') + (l.some(x => x.g) ? '\n' + IT.gate[l.find(x => x.g).g].replace('這個', l.filter(x => x.g).map(x => x.t).join('、')) : ''), pick: l.map(x => [x.t, 'ind:' + x.i]), btn: IT.btn, next: ['f49', 'ind-all', 'learn-ind'].filter(x => ID[x] !== undefined) }; }
+    if (t) return VE[id] = { id, kind: 'ind', c: '指標', t: t.t, a: IT.tell + (t.q ? IT.tell2.replace('{q}', t.q) : '') + (t.a ? '\n' + t.a : ''), pick: t.ids.map(i => [IR['ind:' + i].t, 'ind:' + i]), next: ['learn-ind', 'f49', 'ind-all'].filter(x => ID[x] !== undefined) };
+  }
+  // 這句在問哪個指標：{ id, lead }＝直接答（提到好幾個就 indm:a,b 一起答）；{ soft, sub }＝有提到但還在問別的（顏色、參數…），照一般題目答，答不出來再拿出來用
+  function askInd(low, loose = 0) {
+    const s0 = ' ' + dash(low).replace(/沒有(?=.*嗎)/, ' ') + ' ', say = /指標/.test(s0) || /^ ?要?(看|判斷|抓|找|分辨).{1,8}(要|該|可以)?(用|看)(什麼|哪個|哪一個|哪些|啥)/.test(s0) || !!loose && /(用|看)(什麼|哪個|哪一個|啥)/.test(s0), have = /有沒有|有無|有[^哪]*(嗎|？)|沒有.*嗎|支援|內建|能不能|可不可以|可以.*嗎|^ 有/.test(' ' + low + ' '), op = have || /怎麼(加|開|打開|叫|找|弄|放)|在哪|哪裡|找不到|自動/.test(s0), which = /哪個|哪些|哪一|哪種|哪幾|幾種|推薦|什麼指標|用什麼|看什麼|用啥|種類/.test(s0);
+    const clean = (s, more) => { let x = s.replace(/指標/g, ' '); if (more) x = x.replace(more, ' '); return x.replace(LTR, ' ').replace(/[\s.+@$-]+/g, ''); };
+    if (say) { let best = null; for (const t of IT.topics) for (const w of t.w) if (s0.includes(w) && (!best || w.length > best[1].length)) best = [t, w]; if (best && (which || !IA.some(([a, , k]) => k < 2 && a.length > best[1].length && s0.includes(a)))) { let x = s0; for (const w of best[0].w) x = x.split(w).join(' '); if (!clean(x, /哪一個|哪幾個|哪個|哪些|哪一種|哪種|哪一|幾種|種類|推薦|建議|適合|比較|好用|最好|常用|常見|判斷|抓|找|做|專門|類的?|型的?|相關|關於/g)) { const only = IA.find(([a, r, k]) => k < 2 && a === best[1] && !which); if (!only) return { id: 'indt:' + best[0].k }; } } }
+    let s = s0; const hit = [];
+    for (const [a, r, k] of IA) { if (k === 2 && !/指標/.test(s0) && loose < 2 || k === 1 && !say && !op && !loose) continue; let at = 0, p; while ((p = s.indexOf(a, at)) >= 0) { const l = s[p - 1], n = s[p + a.length]; at = p + 1; if (/[a-z]/.test(a[0]) && /[a-z]/.test(l) || /[a-z]$/.test(a) && /[a-z]/.test(n) || /\d$/.test(a) && /\d/.test(n)) continue; hit.push([p, r, k]); s = s.slice(0, p) + '\u0001'.repeat(a.length) + s.slice(p + a.length); } }
+    if (!hit.length) return null; const rows = [...new Set(hit.sort((a, b) => a[0] - b[0]).map(h => h[1]))], bare1 = s.replace(/\u0001+/g, ' '), rest = clean(bare1), num = /^\d{1,3}$/.test(rest) && /^m/.test(rows[0].c); // 均線 20、RSI 70
+    if (rows.length === 1 && (!rest || num)) return { id: 'ind:' + rows[0].i, lead: have ? IT.have[rows[0].g || ''] : '' };
+    if (rows.length > 1 && rows.length < 7 && !clean(bare1, /差在哪裡?|差別|差異|不同|不一樣|哪個比較好|哪個好|比較好|比較|哪個|還是|差/g)) return { id: 'indm:' + rows.map(r => r.i).join(','), lead: have ? '都有。' : '' };
+    const firm = rows.filter(r => say || hit.some(h => h[1] === r && !h[2])); if (!firm.length) return null; // 只是剛好提到（在趨勢線上寫字）就不算
+    return { soft: firm.slice(0, 2).map(r => 'ind:' + r.i), sub: s.replace(/\u0001+/g, '指標').replace(/(指標\s*)+/g, '指標').trim() };
+  }
+  // 「有沒有 XX 指標」而 XX 這張表裡沒有
+  function unk(low) { const m = /(?:有沒有|找不到|沒有|有)(.{2,16}?)(?:的)?指標/.exec(low); return !!m && !!m[1].replace(LTR, '').trim() && !askInd(low, 2); }
+  // 搜尋框打字的時候列出來的指標
+  function inds(raw, top) { // top＝只要跟打的字一模一樣的
+    if (!IT) return []; const s = dash(norm(raw)), nb = s.replace(/ |指標/g, ''), m = new Map(); if (nb.length < 2 || /^(交易|價格|時間|平均|現貨|合約|線圖|指數|指標)$/.test(nb)) return []; const wd = a => { for (let p = -1; (p = s.indexOf(a, p + 1)) >= 0;) if (!/[a-z]/.test(s[p - 1] || '') && !/[a-z]/.test(s[p + a.length] || '')) return 1; return 0; };
+    for (const [a, r, k] of IA) { const c = a.replace(/ /g, ''); let v = 0; if (c === nb) v = 3 - k * .2; else if (c.startsWith(nb) && (CJK.test(nb) || nb.length > 4 || !a.includes(' '))) v = 2 - c.length * .01 - k * .2; else if (c.length > 1 && !k && (CJK.test(c) ? nb.includes(c) : wd(a))) v = 1.6 + c.length * .01; else if (CJK.test(nb[0]) && r.t.toLowerCase().includes(nb.replace(/止損/g, '停損'))) v = 1.2 - k * .2; if (v && (m.get(r) || 0) < v) m.set(r, v); }
+    return [...m].filter(x => !top || x[1] >= 2.6).sort((a, b) => b[1] - a[1] || a[0].o - b[0].o).slice(0, 6).map(([r]) => 'ind:' + r.i);
+  }
+
   // ── 分出交易所 ──
   const EXS = ['bingx', 'bitget', 'max', 'bitopro']; const exOf = F => EXS.filter(x => F.has('c:' + x));
   // 接著問：只有「多久／手續費／最少…」沒有主題
@@ -180,25 +211,42 @@ function create(BR, opt = {}) {
     const mv = math(text.normalize('NFKC')); if (mv !== null) return out('math', { lead: `等於 ${(+mv.toPrecision(12)).toLocaleString('en-US', { maximumFractionDigits: 6 })}` });
     const digits = text.replace(/[\s-]/g, ''); if (/^(\+?886)?0?9\d{8}$/.test(digits)) return { type: 'private', what: '手機號碼', nolog: 1 }; if (/^0\d{8,9}$/.test(digits)) return { type: 'private', what: '電話號碼', nolog: 1 }; if (/^\d{7,12}$/.test(text.replace(/\s/g, ''))) return out('uid-paste', { nolog: 1 });
     if (/^[A-Za-z][12]\d{8}$/.test(digits)) return { type: 'private', what: '身分證字號', nolog: 1 };
-    const cur = ctx.last && E[ID[ctx.last]], b = bare(text); if (!b) return out(CJK.test(text) ? 'hi' : 'test');
+    const cur = ctx.last && entry(ctx.last), b = bare(text); if (!b) return out(CJK.test(text) ? 'hi' : 'test');
     if (cur?.pick && !YES.test(b)) { const h = cur.pick.find(([t]) => bare(t) === b); if (h) return out(h[1].split('#')[0], { ex: h[1].split('#')[1] || ctx.ex }); }
     if (YES.test(b) && ctx.offer) return out(ctx.offer, { ex: ctx.ex });
     const fam = ctx.last && BR.fam[ctx.last];
     if (FOLLOW.test(b)) return out(fam?.next || 'path-next', { ex: ctx.ex });
+    if (IT && /^indt?:/.test(ctx.last || '') && /^要?怎麼(加|開|打開|叫出來|弄|找)(上去)?$|^(在哪|哪裡)(裡|找|加|開)*$/.test(b) && ID.f49 !== undefined) return out('f49');
     const fq = feats(text), F = fq.F, exs = exOf(F), ex = exs[0] || null, hv = heavy(F);
     // U 和台幣互換：300u 等於多少、5000 台幣換 u
     { const M = numbers(low), T = M.filter(x => /^(元|塊|台幣)$/.test(x.u)), W = M.filter(x => /^(usdt|u|顆|刀|美金|美元)$/.test(x.u)), rest = nb.replace(/[\d.,]+(萬|千|百)?(usdt|u|顆|刀|美金|美元|元|塊|台幣)?/, ''); if (M.length === 1 && rest.length <= 12 && !['fee', 'min', 'maxl', 'liq', 'size', 'mem', 'lev', 'send', 'loss'].some(c => F.has('c:' + c)) && ((T.length && /(u|usdt|美金|顆)/.test(rest) && /(換|買|等於|多少|幾)/.test(rest)) || (W.length && /(台幣|等於|換算|多少錢|值多少)/.test(rest)))) return fin('usdt-what', 1, ['buyu-how', 'cash-how', 'buyu-price']); }
     if (nb.length <= 26 && !F.has('c:roll')) { const M = numbers(low); if (M.some(x => /^(倍|x)$/.test(x.u)) && M.some(x => /^(%|趴)$/.test(x.u))) return fin('liq-what', 1, ['fut-lev', 'size-how', 'liq-why']); }
     // 只說了哪一家：照上一題再答一次
     if (exs.length && hv.every(f => EXS.includes(f.slice(2))) && ![...F.keys()].some(f => /^c:(how|time|fee|cost|min|maxl|notyet|what|which|wrong|cannot|diff)$/.test(f))) { if (cur?.ex?.[ex]) return out(cur.id, { ex, again: 1 }); if (exs.length === 1 && b.length <= 8) return out('ex-signup', { ex, soft: 1, alts: ['kyc-how', 'ex-support', 'ex-which'] }); }
-    const x = EXACT.get(b); if (x !== undefined && !(E[x].amb && fam)) { const r = score(fq, ctx).filter(y => y.i !== x).slice(0, 4).map(y => y.id); return fin(E[x].id, 1, r); }
+    const x = EXACT.get(b), iv = IT ? askInd(low) : null, xi = x !== undefined && !/^(learn-ind|f17|f49)$/.test(E[x].id); // 整句剛好就是題庫裡的一題，先用那一題（「要用哪些指標」「怎麼加指標」除外：問的是某一個指標就答那一個）
+    if (iv?.id && !xi) return { ...fin(iv.id, 1, ['f49', 'learn-ind']), lead: iv.lead || '' };
+    if (x !== undefined && !(E[x].amb && fam)) { const r = score(fq, ctx).filter(y => y.i !== x).slice(0, 4).map(y => y.id); return fin(E[x].id, 1, r); }
+    if (iv?.soft) { const y = EXACT.get(bare(iv.sub)); if (y !== undefined && !E[y].talk && !E[y].amb) return fin(E[y].id, 1, iv.soft); } // 把 MACD 刪掉 → 把指標刪掉，剛好是題庫裡的一題
     // 只有「要多久」「手續費呢」：有上一題就接著答，沒有就反問
     if (!hv.length || (hv.length === 1 && EXS.includes(hv[0].slice(2)))) { const fc = Object.keys(FACET).find(k => FACET[k].some(c => F.has('c:' + c))); const fk = fc === 'cost' ? 'fee' : fc; if (fc && fam?.[fk]) return fin(fam[fk], .9, []); if (fc === 'cost' && !hv.length && nb.length <= 14) return fin('ox-free', .9, ['mem-cost', 'path-money', 'amb-fee']); if (fc && !hv.length && BR.amb[fc] && nb.length <= 10) return fin(BR.amb[fc], .9, []); }
-    const R = score(fq, ctx), top = R[0]; if (!top) return { type: 'none', ids: [], fix: fq.fix };
+    const R = score(fq, ctx), top = R[0]; if (!top) return late(0) || { type: 'none', ids: [], fix: fq.fix };
     const ids = R.slice(0, 6).map(r => r.id), p = sure(R);
     if (p >= BR.th[0]) return fin(top.id, p, ids.slice(1));
+    if (iv?.soft) { // 有提到指標、又答不準：把名字換成「指標」再問一次（RSI 的顏色怎麼改 → 指標的顏色怎麼改），還是不行就把那個指標拿出來
+      const R2 = score(feats(iv.sub, true), ctx), p2 = R2.length ? sure(R2) : 0; if (p2 >= BR.th[0] && !E[R2[0].i].talk && !E[R2[0].i].amb) return fin(R2[0].id, p2, [...iv.soft, ...ids.slice(0, 2)]);
+      if (p < BR.th[1] && p2 < BR.th[1] && iv.soft.length === 1) return fin(iv.soft[0], .6, ids.slice(0, 2)); // 只提到一個指標、又沒有別的題對得上，就答那個指標
+      return { type: 'maybe', ids: [...new Set([...iv.soft, ...(p >= .2 ? ids : []), ...(p2 >= BR.th[1] ? R2.slice(0, 2).map(r => r.id) : [])])].filter(id => !entry(id).talk && !entry(id).amb).slice(0, 4), conf: p, ex: ex || ctx.ex, fix: fq.fix };
+    }
+    { const l = late(p); if (l) return l; }
     if (p >= BR.th[1]) return { type: 'maybe', ids: ids.filter((id, i) => R[i].s >= top.s * .72 && !E[ID[id]].talk).slice(0, 4), conf: p, ex: ex || ctx.ex, fix: fq.fix };
     return { type: 'none', ids: p < .2 ? [] : ids.filter(id => !E[ID[id]].talk && !E[ID[id]].amb).slice(0, 3), conf: p, fix: fq.fix };
+    // 一般題目答不準的時候才用：平常有別的意思的字（跳空、籌碼、標記價格）、「看波動用什麼」、找不到的指標
+    function late(p) {
+      if (!IT) return null; const low1 = p < BR.th[1], v = askInd(low, low1 ? 2 : 1), any = ID['ind-none'] !== undefined && unk(low);
+      if (v?.id) { const amb = askInd(low, 1)?.id !== v.id; return low1 && !amb ? { ...fin(v.id, 1, ['f49', 'learn-ind']), lead: v.lead || '' } : { type: 'maybe', ids: [v.id, ...ids0(p)].slice(0, 4), conf: p, ex: ex || ctx.ex, fix: fq.fix }; }
+      return any && !v ? fin('ind-none', .9, ['ind-all', 'f76']) : null;
+    }
+    function ids0(p) { return p < BR.th[1] ? [] : R.slice(0, 3).map(r => r.id).filter(id => !entry(id).talk && !entry(id).amb); }
     function fin(id, conf, alts) { return { type: 'answer', id, conf, ex: ex || ctx.ex || null, exNew: ex || null, exs, alts, lead: calc(low, F, id), fix: fq.fix }; }
   }
   // 一次問兩件事：拆開各答各的
@@ -206,7 +254,7 @@ function create(BR, opt = {}) {
     const parts = String(raw).split(/[?？!！\n。；;]+|(?:，|,)?(?:還有|另外|順便問|以及)(?=.{4,})/).map(x => x.trim()).filter(x => [...x].length >= 4);
     if (parts.length < 2 || parts.length > 4) return [ask(raw, ctx)];
     const whole = ask(raw, ctx); if (whole.type === 'safe' || whole.type === 'url' || whole.type === 'private') return [whole];
-    const got = []; let c = { ...ctx }; for (const p of parts) { const r = ask(p, c); if (r.type === 'answer' && !E[ID[r.id]].talk && !E[ID[r.id]].amb && r.conf >= BR.th[0] && !got.some(g => g.id === r.id)) { r.q = p; got.push(r); c = { ...c, last: r.id, ex: r.ex || c.ex }; } }
+    const got = []; let c = { ...ctx }; for (const p of parts) { const r = ask(p, c); if (r.type === 'answer' && !entry(r.id).talk && !entry(r.id).amb && r.conf >= BR.th[0] && !got.some(g => g.id === r.id)) { r.q = p; got.push(r); c = { ...c, last: r.id, ex: r.ex || c.ex }; } }
     return got.length >= 2 ? got.slice(0, 3) : [whole.type === 'answer' ? whole : got[0] || whole];
   }
   function loo(q, id) { // 整理題庫用：拿掉這一句自己，再看像誰
@@ -224,7 +272,7 @@ function create(BR, opt = {}) {
     return [...R].map(([i, v]) => ({ id: E[i].id, s: v - (E[i].talk ? .3 : 0) - (E[i].amb ? .1 : 0) })).sort((a, b) => b.s - a.s).slice(0, 24);
   }
   if (!opt.lazy) warm(1e9);
-  return { opt: O, th: BR.th, warm, cn, get ready() { return ready; }, ask, askAll, search, loo, norm, numbers, feats, score, entry: id => E[ID[id]], get size() { return { ent: E.length, phr: P.length, feat: POST.size }; }, phraseOf: r => P[r.p]?.q };
+  return { opt: O, th: BR.th, warm, cn, get ready() { return ready; }, ask, askAll, search, inds, loo, norm, numbers, feats, score, entry, get size() { return { ent: E.length, phr: P.length, feat: POST.size }; }, phraseOf: r => P[r.p]?.q };
 }
 
 var LOGO = "<path fill=\"#fff\" d=\"M534 16L503 8L476 8L461 11L434 22L93 221L78 232L64 246L57 255L45 277L38 301L36 332L36 663L41 693L53 719L74 745L93 759L180 812L190 812L196 809L202 802L207 788L207 557L211 532L216 515L232 481L251 454L272 431L326 378L361 353L394 337L432 326L468 322L501 324L524 329L545 337L564 347L582 360L619 397L634 405L647 408L668 407L690 398L703 388L711 379L722 359L727 335L727 187L724 163L715 140L701 120L687 107L584 44Z\"/><path fill=\"#a9d6ff\" d=\"M800 168L789 168L782 172L774 185L772 196L773 399L770 428L762 458L746 494L729 521L680 576L652 602L625 622L590 641L556 652L518 657L481 655L459 650L433 640L410 627L398 618L371 590L362 583L351 577L338 573L312 574L291 583L277 594L269 603L259 621L253 644L253 796L257 816L266 838L278 855L298 873L444 961L460 967L480 971L512 969L536 961L885 760L903 747L912 738L925 721L934 704L940 686L943 663L943 317L941 299L936 281L928 264L919 250L905 234L887 220Z\"/>";
@@ -424,7 +472,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
   }
   function maybe(r, t) {
     var l = (r.ids || []).slice(0, 4), m = r.type === 'maybe' && l.length, box = h('div.oxq-a', null, h('h3', { style: 'margin-top:0' }, m ? '你是不是要問這個？' : '這題我不會'));
-    if (!m) box.append(h('div.oxq-tx', null, h('p', { style: 'font-weight:400' }, '我會的是開戶、買 U、轉 U、出金、合約、看圖、OX 會員和 U 卡。換個說法再打一次，或直接問真人。')));
+    if (!m) box.append(h('div.oxq-tx', null, h('p', { style: 'font-weight:400' }, '我會的是開戶、買 U、轉 U、出金、合約、看圖、指標、OX 會員和 U 卡。換個說法再打一次，或直接問真人。')));
     if (l.length) box.append(m ? '' : h('p.oxq-more', null, '比較接近的有：'), h('div.oxq-pick', null, l.map(function (i) { return row(i, null, r.ex); })));
     box.append(h('p.oxq-more', null, m ? '都不是的話：' : ''), h('div.oxq-btns', { style: m ? 'margin-top:8px' : 'margin-top:4px' }, lineBtn(t.q)), h('div', { style: 'height:12px' })); return box;
   }
@@ -441,7 +489,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
 
   // ── 打字：邊打邊跳最像的三題 ──
   function size() { ta.style.height = '48px'; ta.style.height = Math.min(128, Math.max(48, ta.scrollHeight + 3)) + 'px'; }
-  function hint(v) { v = v.trim(); if (v.length < 2 || !X || !X.ready) { sug.hidden = true; return; } var l = X.search(v).filter(function (s) { var e = E(s.id); return s.s > .36 && !e.talk && !e.amb; }).slice(0, 3); sug.textContent = ''; l.forEach(function (s) { var b = row(s.id, null, null, v); b.addEventListener('click', function () { ta.value = ''; size(); hint(''); ta.blur(); }); sug.append(b); }); sug.hidden = !l.length; }
+  function hint(v) { v = v.trim(); if (v.length < 2 || !X || !X.ready) { sug.hidden = true; return; } var l = X.search(v).filter(function (s) { var e = E(s.id); return s.s > .36 && !e.talk && !e.amb; }).slice(0, 3); var i1 = X.inds(v, 1)[0]; if (i1) l = [{ id: i1 }].concat(l).slice(0, 3); if (l.length < 3) X.inds(v).filter(function (i) { return i !== i1; }).slice(0, 3 - l.length).forEach(function (i) { l.push({ id: i }); }); sug.textContent = ''; l.forEach(function (s) { var b = row(s.id, null, null, v); b.addEventListener('click', function () { ta.value = ''; size(); hint(''); ta.blur(); }); sug.append(b); }); sug.hidden = !l.length; }
   ta.addEventListener('input', function () { size(); hint(ta.value); }); ta.addEventListener('focus', function () { load(1); });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(ta.value); } });
 
@@ -454,7 +502,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
     if (!q) { var rc = mem('rec') || []; if (rc.length) out.append(title('最近搜過'), h('div.oxq-chips', null, rc.map(function (t) { return h('button', { type: 'button', on: { click: function () { fi.value = t; paint(); fi.focus(); } } }, t); }))); out.append(title('大家常問'), h('div.oxq-list', null, HOT.map(function (id) { return row(id); }))); return; }
     if (!X || !X.ready) { out.append(title(fail ? '現在連不上，等一下再試' : '準備中…')); return; }
     var L = X.search(q), r = X.ask(q, {}), top = L[0] ? L[0].s : 0, used = {}, vs = [], own = [], faq = [], tm = [];
-    if (r.type === 'answer') { var e = E(r.id), v = e.ex && (e.ex[r.ex] || e.ex[EXO.filter(function (x) { return e.ex[x]; })[0]]) || {}, tx = r.lead || first(v.a || e.a) || (v.st || e.st || []).slice(0, 2).join('，'); used[r.id] = 1; out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('span.oxq-tag', null, '直接回答'), h('b', null, e.talk ? first(e.a) : e.t), !e.talk && h('p', null, tx), h('em', null, '看完整回答'))); }
+    if (r.type === 'answer') { var e = E(r.id), v = e.ex && (e.ex[r.ex] || e.ex[EXO.filter(function (x) { return e.ex[x]; })[0]]) || {}, tx = (e.kind === 'ind' ? (r.lead || '') + first(e.a) : r.lead) || first(v.a || e.a) || (v.st || e.st || []).slice(0, 2).join('，'); used[r.id] = 1; out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('span.oxq-tag', null, '直接回答'), h('b', null, e.talk ? first(e.a) : e.t), !e.talk && h('p', null, tx), h('em', null, '看完整回答'))); }
     if (r.type === 'safe' || r.type === 'url' || r.type === 'private') { out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('b', null, r.type === 'url' ? '對這個網址是不是真的' : r.type === 'safe' && r.id === 'crisis' ? '先停一下，這裡有人可以說說話' : '這種資料不要打在這裡'), h('em', null, '打開看'))); return; }
     L.forEach(function (s) { var e = E(s.id); if (!used[s.id] && !e.talk && !e.amb && s.s >= top * .45) (e.kind === 'faq' ? faq : e.kind === 'term' ? tm : own).push(s.id); if (!e.kind && s.s >= top * .62) (e.vid || []).concat(EXO.reduce(function (a, x) { return a.concat(e.ex && e.ex[x] && e.ex[x].vid || []); }, []), Object.keys(e.card || {})).forEach(function (v) { if (BR.V[v] && vs.indexOf(v) < 0) vs.push(v); }); });
     var F = X.feats(q).F, xs = EXO.filter(function (x) { return F.has('c:' + x); }); if (xs.length) vs.sort(function (a, b) { return xs.some(function (x) { return b.slice(-x.length) === x; }) - xs.some(function (x) { return a.slice(-x.length) === x; }); });
@@ -462,6 +510,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
     if (own.length) out.append(title(r.type === 'answer' ? '也可能是' : '你可能要找'), h('div.oxq-list', null, own.slice(0, 5).map(function (id) { return row(id, null, null, q); })));
     if (vs.length) out.append(title('影片'), h('div.oxq-vs', null, vs.slice(0, 6).map(function (v) { var i = BR.V[v]; return h('a', { href: 'https://youtu.be/' + i[0], target: '_blank', rel: 'noopener' }, cover(v), i[1], h('small', null, i[2] ? secs(i[2]) : '')); })));
     if (tm.length) out.append(title('名詞'), h('div.oxq-chips', null, tm.slice(0, 6).map(function (id) { return h('button', { type: 'button', on: { click: function () { tap(id); } } }, E(id).t.replace(/ ?是什麼？$/, '')); })));
+    var iq = X.inds(q).filter(function (i) { return i !== r.id; }); if (iq.length) out.append(title('指標'), h('div.oxq-chips', null, iq.map(function (id) { return h('button', { type: 'button', on: { click: function () { tap(id); } } }, E(id).t); })));
     if (faq.length) out.append(title('OX 圖表怎麼用'), h('div.oxq-list', null, faq.slice(0, own.length > 2 ? 3 : 5).map(function (id) { return row(id, null, null, q); })));
     if (pg.length) out.append(title('頁面'), h('div.oxq-chips', null, pg.map(function (p) { return h('a', { href: BR.U[p[1]], target: '_blank', rel: 'noopener' }, p[0]); })));
     if (!out.firstChild) out.append(title('沒有找到「' + q + '」'), h('div.oxq-list', null, h('button.oxq-row', { type: 'button', on: { click: function () { direct(q); } } }, h('span', null, '直接問問看', h('small', null, '答不出來就幫你轉真人')), h('i', { svg: P.go }))));
