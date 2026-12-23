@@ -3,7 +3,7 @@
    第六版：
    1. 背景一直亮著：內容卡片上來只暗一點點，不再整片退黑
    2. 每一頁是一個不同的地方（水晶大道、階梯、包著光的水晶、大門、計數器、一根傳一圈、水面、漲勢），不是同一座城換角度
-   3. 每次換頁，鏡頭都鑽進一根水晶 K 棒，從裡面出來就到了下一個地方
+   3. 只有第一次離開首屏會鑽進一根水晶 K 棒。之後換頁，同一批 K 棒降下去、再升成下一個地方的樣子，每一頁換過去的方向都不一樣（WAY），不閃光
    4. 首屏中間是一顆正常比例、會轉、可以用手撥的水晶立方體，每一面是 OX 的一樣東西，點一下就去看
    規矩不變：背景自己演，滑動只決定「現在到第幾頁」；整頁只有一支著色器，不載別的東西。
    畫法：一張 128×64 的小圖存每根 K 棒的開收高低，著色器沿著格子找光線打到哪一根，再算玻璃、反光、地面倒影和霧；
@@ -29,8 +29,10 @@
     // 首屏那根巨大的水晶 K 棒：uG＝（在多遠 z、底、頂、有沒有），uGf＝（光灌到多高、灌滿了沒、整體多亮、影線頂），uGs＝（哪幾排的小棒要讓位：從第幾排、到第幾排、縮到剩多少）
     'uniform vec4 uG;uniform vec4 uGf;uniform vec3 uGs;uniform vec2 uGr;',
     // 第六版：uForm＝現在是哪個地方，uFa＝（那個地方釘在第幾排／首屏是立方體在多遠、鏡頭在第幾排、到這裡幾秒了），uGw＝巨棒半寬，uGz＝巨棒腳邊讓位的範圍（左右各幾格），
-    // uFace＝巨棒是首屏那顆立方體（每面有圖），uFi＝四個側面各貼大圖裡的第幾格，uWet＝地面是水，uCore＝水晶裡包著光
-    'uniform float uForm;uniform vec3 uFa;uniform float uGw;uniform float uGz;uniform float uFace;uniform vec4 uFi;uniform sampler2D uFaces;uniform float uWet;uniform float uCore;uniform vec3 uCoreC;uniform float uSty;',
+    // uFace＝巨棒是首屏那顆立方體（每面有圖），uFi＝四個側面各貼大圖裡的第幾格，uWet＝地面是水，uCoreC＝水晶裡包著的光
+    'uniform float uForm;uniform vec3 uFa;uniform float uGw;uniform float uGz;uniform float uFace;uniform vec4 uFi;uniform sampler2D uFaces;uniform float uWet;uniform vec3 uCoreC;uniform float uSty;',
+    // 換頁：uTr＝（換到幾成 0～1、哪一種換法、正在換嗎），uFb／uFc＝換之前的那個地方（跟 uForm／uFa 一樣的意思）
+    'uniform vec3 uTr;uniform float uFb;uniform vec3 uFc;',
     // 這條視線第一個碰到的東西有多遠（給景深用）
     'float gD;float fLit;',
     '#define CX 2.0',
@@ -86,12 +88,13 @@
     // 一塊從地面長到 h 的水晶（沒有影線）
     'vec4 blk(float h,bool up){return up?vec4(.02,h,h,.02):vec4(h,.02,h,.02);}',
     // 這一格在「現在這個地方」放什麼：回傳開收高低（全 0＝空的），hw＝半寬半深，off＝在格子裡往哪邊挪，fLit＝這一根自己的亮度倍數
-    'vec4 form(vec2 c,out vec2 hw,out vec2 off){',
+    'float gF;vec3 gA;',
+    'vec4 form0(vec2 c,out vec2 hw,out vec2 off){',
     '  hw=vec2(BW,BD);off=vec2(0.);fLit=1.;vec4 cd=candle(c);',
-    '  if(uForm<.5)return cd;',
-    '  float sx=c.x+.5,ax=abs(sx),rr=c.y+.5-uFa.y,ar=c.y-uFa.x;vec2 hc=vec2(c.x,mod(c.y,128.));float rn=h21(hc+5.);',
+    '  if(gF<.5)return cd;',
+    '  float sx=c.x+.5,ax=abs(sx),rr=c.y+.5-gA.y,ar=c.y-gA.x;vec2 hc=vec2(c.x,mod(c.y,128.));float rn=h21(hc+5.);',
     // 1 水晶大道：兩排高柱夾著一條路，柱子中間隔一根矮的
-    '  if(uForm<1.5){',
+    '  if(gF<1.5){',
     // 12/11 大道兩邊不再留空帶：高柱中間補一排矮一點的牆，第二排是中高的水晶，再外面就是城
     '    if(ax>2.)return cd;',
     '    if(ax>1.){hw=vec2(.8,1.1);return blk(2.4+rn*4.2,rn>.18);}',
@@ -99,27 +102,27 @@
     '    hw=vec2(.3,.9);off.x=sign(sx)*.68;return blk(1.6+rn*2.2,true);',
     '  }',
     // 2 水晶階梯：每一排是一階，越遠越高（跟著鏡頭走，所以一直在往上爬）
-    '  if(uForm<2.5){hw=vec2(.95,1.24);return blk(clamp(.3+max(rr,0.)*.62+step(3.,ax)*rn*2.6,.04,9.7),true);}',
+    '  if(gF<2.5){hw=vec2(.95,1.24);return blk(clamp(.3+max(rr,0.)*.62+step(3.,ax)*rn*2.6,.04,9.7),true);}',
     // 3 包著光的水晶：疏疏的大塊水晶，每塊中間有一團暖光
-    '  if(uForm<3.5){',
+    '  if(gF<3.5){',
     '    if(mod(c.x+2.,3.)<.5&&mod(c.y+floor((c.x+2.)/3.),2.)<.5){hw=vec2(.62);return blk(2.6+rn*4.4,true);}',
     '    return vec4(0.);',
     '  }',
     // 4 水晶大門：一道牆、兩根門柱、兩片門；到了以後門往兩邊打開
-    '  if(uForm<4.5){',
+    '  if(gF<4.5){',
     '    if(abs(ar)<.5){',
     '      if(ax<1.){hw=vec2(.5);off.x=sign(sx)*.47;return blk(9.8,true);}',
     '      hw=vec2(.97,.34);return blk(5.6+rn*2.4,false);',
     '    }',
-    '    if(abs(ar-1.)<.5&&ax<1.){float o=smoothstep(.6,3.4,uFa.z);hw=vec2(.485,.1);off=vec2(-sign(sx)*mix(.515,-.45,o),-1.);return blk(8.6,true);}',
+    '    if(abs(ar-1.)<.5&&ax<1.){float o=smoothstep(.6,3.4,gA.z);hw=vec2(.485,.1);off=vec2(-sign(sx)*mix(.515,-.45,o),-1.);return blk(8.6,true);}',
     '    if(ar<0.&&ar>-13.){if(ax<2.)return vec4(0.);if(ax<3.){if(mod(c.y,2.)<.5){hw=vec2(.2);return blk(2.4,true);}return vec4(0.);}}',
     '    return cd;',
     '  }',
     // 5 計數器：從上面看，每一根從 0 一格一格往上數
-    '  if(uForm<5.5){float g=clamp(uFa.z*.45-h21(hc+1.)*1.1,0.,1.);g=floor(g*12.+.001)/12.;return blk(max(cd.r,cd.g)*.8*g,true);}',
+    '  if(gF<5.5){float g=clamp(gA.z*.45-h21(hc+1.)*1.1,0.,1.);g=floor(g*12.+.001)/12.;return blk(max(cd.r,cd.g)*.8*g,true);}',
     // 6 一根傳一圈：中間一根，外面兩圈，光繞著圈一根傳一根
-    '  if(uForm<6.5){',
-    '    vec2 pc=(c+.5)*vec2(CX,CZ)-vec2(1.,(uFa.x+.5)*CZ);float r=length(pc);',
+    '  if(gF<6.5){',
+    '    vec2 pc=(c+.5)*vec2(CX,CZ)-vec2(1.,(gA.x+.5)*CZ);float r=length(pc);',
     '    if(c.x==0.&&abs(ar)<.5){hw=vec2(.42);fLit=1.5;return blk(6.4,true);}',
     '    if(r>10.5){if(pc.y>8.)return cd;return vec4(0.);}',
     '    float an=atan(pc.y,pc.x);',
@@ -130,12 +133,24 @@
     '    return vec4(0.);',
     '  }',
     // 7 水面：中間空出一片水，兩邊的城倒映在上面
-    '  if(uForm<7.5){if(ax<2.)return vec4(0.);return cd;}',
+    '  if(gF<7.5){if(ax<2.)return vec4(0.);return cd;}',
     // 8 漲勢：全部是漲的，越遠越高，一路漲到天亮
-    '  if(uForm<8.5){float k=min(.25+max(rr,0.)*.032,1.);cd*=k;cd.rg=vec2(min(cd.r,cd.g),max(cd.r,cd.g));return cd;}',
+    '  if(gF<8.5){float k=min(.25+max(rr,0.)*.032,1.);cd*=k;cd.rg=vec2(min(cd.r,cd.g),max(cd.r,cd.g));return cd;}',
     // 9 首屏：立方體前後空出一條大道（從鏡頭到它後面一點），它滑到哪、哪裡的 K 棒就讓開，過了再長回來
-    '  if(ax<2.)cd*=smoothstep(2.6,7.5,(c.y+.5)*CZ-uFa.x);',
+    '  if(ax<2.)cd*=smoothstep(2.6,7.5,(c.y+.5)*CZ-gA.x);',
     '  return cd;',
+    '}',
+    // 這一格第幾個換（0 最先、1 最後）：1 由近到遠、2 中間往兩邊、3 左到右、4 一圈圈往外、5 東一根西一根、6 由遠到近、7 隔一根換一根、8 左排往前右排往後、9 從腳下斜斜散開
+    'float wave(vec2 c){float w=uTr.y,z=(c.y+.5)*CZ-uCam.z,zz=clamp(z/46.,0.,1.),sx=(c.x+.5)/9.,ax=abs(sx),d;',
+    '  if(w<1.5)d=zz;else if(w<2.5)d=ax*.8+zz*.2;else if(w<3.5)d=.5+sx*.5;else if(w<4.5)d=length(vec2(sx*18.,z-24.))/28.;',
+    '  else if(w<5.5)d=h21(vec2(c.x,mod(c.y,128.))+9.);else if(w<6.5)d=1.-zz;else if(w<7.5)d=mod(c.x+c.y,2.)*.6+zz*.4;',
+    '  else if(w<8.5)d=sx<0.?zz:1.-zz;else d=(ax+zz)*.6;',
+    '  return clamp(d,0.,1.);}',
+    // 換頁的時候：輪到的那一格先降到地面，再升成新的樣子（降到底才換，所以看不到跳）
+    'vec4 form(vec2 c,out vec2 hw,out vec2 off){',
+    '  float q=1.;if(uTr.z>.5)q=clamp((uTr.x-wave(c)*.58)/.42,0.,1.);',
+    '  float n=step(.5,q);gF=mix(uFb,uForm,n);gA=mix(uFc,uFa,n);',
+    '  float k=abs(q*2.-1.);return form0(c,hw,off)*(k*k*(3.-2.*k));',
     '}',
     // 巨棒是斜斜站著、慢慢自轉的（正對著看只看得到一面，像一片板子）：gin＝世界方向轉成它自己的方向，gout＝轉回來
     'vec3 gin(vec3 p){return vec3(uGr.x*p.x-uGr.y*p.z,p.y,uGr.y*p.x+uGr.x*p.z);}',
@@ -310,7 +325,7 @@
     '#endif',
     '  E=mix(E,Ef,far)+R*(1.-.4*far);T*=1.-far;',
     // 包著光的水晶：光線在裡面離中心最近的那一點越近越亮
-    '  if(uCore>.5&&gi<.5){vec3 cs3=vec3(1.,.3,1.);vec3 pa=pl*cs3,da=dA*cs3;float tcl=clamp(-dot(pa,da)/dot(da,da),0.,lA);vec3 pm=pa+da*tcl;E+=uCoreC*exp(-dot(pm,pm)*9.)*(.25+lit)*1.6;}',
+    '  if(gF>2.5&&gF<3.5&&gi<.5){vec3 cs3=vec3(1.,.3,1.);vec3 pa=pl*cs3,da=dA*cs3;float tcl=clamp(-dot(pa,da)/dot(da,da),0.,lA);vec3 pm=pa+da*tcl;E+=uCoreC*exp(-dot(pm,pm)*9.)*(.25+lit)*1.6;}',
     '  return E;',
     '}',
     // 算一條光線要怎麼一格一格走
@@ -431,7 +446,7 @@
     '    vec2 wv=vec2(sin(fp.x*3.1+fp.z*1.7+uTime*.5)+sin(fp.x*7.3-fp.z*4.1),sin(fp.z*2.3-fp.x*2.9-uTime*.4)+sin(fp.z*6.1+fp.x*5.3))*(.0016+.005*uWet);',
     '    vec3 fn=normalize(vec3(wv.x,1.,wv.y));vec3 r2=reflect(md,fn);r2.y=abs(r2.y)+1e-4;',
     '    float Fz=mix(.012,.22,uWet);F=Fz+(1.-Fz)*pow(clamp(1.-dot(-md,fn),0.,1.),4.);',
-    '    if(uWet>.5)rc=skyStars(r2);else rc=sky(r2);',
+    '    if(uWet<.01)rc=sky(r2);else{rc=skyStars(r2);if(uWet<.99)rc=mix(sky(r2),rc,uWet);}',
     '    if(tf+ta>=FAR*.9)break;',
     '    mo=fp+vec3(0.,.002,0.);md=r2;ms=44;mt=tf+ta;mk=.075;mg=0.;',
     '  }',
@@ -607,10 +622,13 @@
   for (var k in SC) { var q0 = SC[k]; q0.top = hex(q0.top); q0.hor = hex(q0.hor); q0.glow = hex(q0.glow); if (q0.up) q0.up = hex(q0.up); if (q0.dn) q0.dn = hex(q0.dn); }
   var UP = hex('#0f6cff'), DN = hex('#0a50e6'), UPM = hex('#ffb432'), DNM = hex('#c00f2c'), CORE = hex('#ffb44a');
 
-  /* ---- 狀態：T＝滑到哪一頁（目標）；F＝畫面上現在是哪個地方（鑽過水晶那一下才換）；C＝鏡頭和天色現在的值，用固定的時間追上去（滑多快都一樣順） ---- */
+  /* ---- 狀態：T＝滑到哪一頁（目標）；F＝畫面上現在是哪個地方（開始換頁那一下就換；X＝換頁換到哪了、換之前是哪裡）；C＝鏡頭和天色現在的值，用固定的時間追上去（滑多快都一樣順） ---- */
   var T = { key: 'hero', dim: 0, member: 0 };
   var F = { key: '', s: SC.hero, t: 0, row: 0, flash: 0, bz: 0 };
-  var C = { y: 6, pitch: -.3, y2: 6, pitch2: -.3, speed: .3, dawn: 0, dim: 0, top: [0, 0, 0], hor: [0, 0, 0], glow: [0, 0, 0], up: UP.slice(), dn: DN.slice(), lit: 0, litC: [0, 16], modeR: -10, mode: 0, x: 0, xb: 0, z: 0, t: 0, boost: 0, hw: 0, poff: 0, hd: 8, foc: 8 };
+  var X = { on: 0, t: 0, w: 1, s: SC.hero, key: 'hero', row: 0, ft: 0 }, TDUR = 2.4, dived = false;
+  // 每一頁換過去的方法（對應著色器的 wave()）
+  var WAY = { hero: 6, mhero: 4, features: 9, learn: 1, gift: 7, member: 2, join: 2, numbers: 5, partners: 8, community: 4, faq: 6, outro: 3, mpartners: 8, 'm-learn': 1, 'm-tools': 7, 'm-t7': 9, 'm-perks': 5, mfaq: 6, moutro: 3 };
+  var C = { wet: 0, y: 6, pitch: -.3, y2: 6, pitch2: -.3, speed: .3, dawn: 0, dim: 0, top: [0, 0, 0], hor: [0, 0, 0], glow: [0, 0, 0], up: UP.slice(), dn: DN.slice(), lit: 0, litC: [0, 16], modeR: -10, mode: 0, x: 0, xb: 0, z: 0, t: 0, boost: 0, hw: 0, poff: 0, hd: 8, foc: 8 };
   var ALL_LIT = 260, CZ = 2.6, HP = Math.PI / 2;
   // 首屏立方體：TILT＝停下來的時候斜多少（正對著看只看得到一面，像一片板子），LOOK＝鏡頭從上面多斜往下看它，CUBE＝半邊長，CUBEY＝中心離地多高，KD＝在畫面上多大
   var TILT = .36, LOOK = .42, CUBE = 1.3, CUBEY = 2.25, KD = 2.9;
@@ -752,13 +770,19 @@
     var D = Math.max(6, Math.min(15, KD * Hc / zw)), uvy = Math.max(-1.3, Math.min(1.3, (Hc - 2 * py) / Hc));
     return { d: D, hd: D * Math.cos(LOOK), y: CUBEY + D * Math.sin(LOOK), poff: -Math.atan(uvy / 1.55) };
   }
-  // 換到 key 這個地方（鑽過水晶的那一下，或剛打開網頁）：排法、天色、顏色一次換掉，那一下有閃光蓋住
+  // 換到 key 這個地方（鑽過立方體的那一下，或剛打開網頁）：排法、天色、顏色一次換掉，那一下有閃光蓋住
   function place(key) {
     var s = SC[key] || SC.faq;
     F.key = key; F.s = s; F.t = 0;
     F.row = Math.round((C.z + (s.ahead || 0)) / CZ - .5);
-    C.dawn = s.dawn;
+    C.dawn = s.dawn; C.wet = s.wet || 0; X.on = 0;
     for (var i = 0; i < 3; i++) { C.top[i] = s.top[i]; C.hor[i] = s.hor[i]; C.glow[i] = s.glow[i]; C.up[i] = (s.up || UP)[i]; C.dn[i] = (s.dn || DN)[i]; }
+  }
+  // 換頁：同一批 K 棒照 WAY 那個方向，一格一格降下去再升成新的地方；鏡頭、天色慢慢跟過去
+  function morph(key) {
+    X.on = 1; X.t = 0; X.w = WAY[key] || 1; X.s = F.s; X.key = F.key; X.row = F.row; X.ft = F.t;
+    F.key = key; F.s = SC[key] || SC.faq; F.row = Math.round((C.z + (F.s.ahead || 0)) / CZ - .5); F.t = -1.5;   // 大門、計數器這種會自己動的，等它升起來才開始
+    if (G.on) { G.st = 'fall'; G.t = 0; }
   }
   function spawnCube() {
     var f = fit();
@@ -766,8 +790,9 @@
     Q.n = Math.round((Q.ang - TILT) / HP); Q.ang = Q.n * HP + TILT - 1.1; Q.hold = G.n ? 3.4 : 6; Q.nb = 1e9; turn(1.7);   // 一邊長大一邊轉進來
     if (G.n++ === 0 && C.t < .5) C.lit = -20;        // 剛打開網頁：城市先暗著，立方體長好了才從它往外一圈圈亮
   }
-  // 要換頁了：首屏就鑽進立方體正面那一面；其他頁在前面長一根水晶 K 棒出來鑽
+  // 第一次離開首屏：前面長一根水晶 K 棒出來鑽（有立方體就鑽立方體正面那一面）
   function startDive() {
+    dived = true;
     if (!(G.on && G.kind === 'cube')) {
       G.row = Math.ceil((C.z + 6.5 + C.speed * .35) / CZ - .5); G.z = (G.row + .5) * CZ;
       G.on = 1; G.kind = 'portal'; G.hw = .72; G.rise = 0; G.fill = 0; G.sink = 1; G.zon = 1;
@@ -782,9 +807,10 @@
     C.t += dt; F.t += dt;
     if (T.key !== F.key) {
       if (C.t < .8 && G.st !== 'dive') { G.on = 0; G.st = 'off'; G.kind = ''; G.zon = 0; place(T.key); }   // 剛打開：直接在那個地方，不用鑽
-      else if (G.st !== 'dive') startDive();
+      else if (G.st !== 'dive' && !X.on) { if (!dived && (F.key === 'hero' || F.key === 'mhero')) startDive(); else morph(T.key); }
     }
-    if (!NOCUBE && F.key === 'hero' && T.key === 'hero' && !G.on) spawnCube();
+    if (X.on) { X.t += dt * (T.key !== F.key ? 2.2 : 1); X.ft += dt; if (X.t >= TDUR) X.on = 0; }   // 滑很快：這一段加速換完，再直接換到最後停的那一頁
+    if (!NOCUBE && F.key === 'hero' && T.key === 'hero' && !G.on && (!X.on || X.t > TDUR * .7)) spawnCube();
     var k1 = 1 - Math.exp(-dt / .55), k2 = 1 - Math.exp(-dt / .4), kc = 1 - Math.exp(-dt / .7), i;
     C.dim += (T.dim - C.dim) * (1 - Math.exp(-dt / .45));
     C.boost += (0 - C.boost) * (1 - Math.exp(-dt / .5));
@@ -817,7 +843,7 @@
       var ty = hero ? f.y : s.y, tp = hero ? -LOOK : s.pitch;
       C.y2 += (ty - C.y2) * k1; C.y += (C.y2 - C.y) * k2;            // 兩段追：起步和停下都是緩的
       C.pitch2 += (tp - C.pitch2) * k1; C.pitch += (C.pitch2 - C.pitch) * k2;
-      C.xb += ((s.x || 0) - C.xb) * k1;
+      C.xb += ((C.y > 9.4 ? s.x || 0 : 0) - C.xb) * k1;            // 飛得比 K 棒高了才往旁邊挪，不會擦到
       C.hw += ((hero ? 1 : 0) - C.hw) * (1 - Math.exp(-dt / .5));
       vt = s.speed + C.boost;
       if (s.rest) { vt = Math.max(0, Math.min(s.speed, ((F.row + .5) * CZ - s.rest - C.z) * .9)); tau = .3; }   // 飛到它前面就停
@@ -826,16 +852,17 @@
     if (tf < 0) tf = s.foc || C.y * FOCK;
     C.foc += (tf - C.foc) * (1 - Math.exp(-dt / .3));
     for (i = 0; i < 3; i++) { C.top[i] += (s.top[i] - C.top[i]) * kc; C.hor[i] += (s.hor[i] - C.hor[i]) * kc; C.glow[i] += (s.glow[i] - C.glow[i]) * kc; }
-    C.dawn += (s.dawn - C.dawn) * kc;
+    for (i = 0; i < 3; i++) { C.up[i] += ((s.up || UP)[i] - C.up[i]) * kc; C.dn[i] += ((s.dn || DN)[i] - C.dn[i]) * kc; }
+    C.dawn += (s.dawn - C.dawn) * kc; C.wet += ((s.wet || 0) - C.wet) * kc;
     C.speed += (vt - C.speed) * (1 - Math.exp(-dt / tau));
     C.z += C.speed * dt;
     if (G.on && G.kind === 'cube' && G.st !== 'dive') {              // 立方體跟著鏡頭往前滑，一直在同一個位置
-      G.t += dt; if (G.st === 'rise') { G.rise = ez(G.t / 1.6); if (G.t >= 1.6) G.st = 'rest'; }
+      G.t += dt; if (G.st === 'rise') { G.rise = ez(G.t / 1.6); if (G.t >= 1.6) G.st = 'rest'; } else if (G.st === 'fall') { G.rise *= Math.exp(-dt / .22); if (G.rise < .01) { G.on = 0; G.st = 'off'; G.kind = ''; } }
       G.z = C.z + C.hd; spin(dt);
     }
-    if (C.z > PERIOD) { C.z -= PERIOD; C.litC[1] -= PERIOD; G.z -= PERIOD; G.row -= 128; F.row -= 128; }
+    if (C.z > PERIOD) { C.z -= PERIOD; C.litC[1] -= PERIOD; G.z -= PERIOD; G.row -= 128; F.row -= 128; X.row -= 128; }
     F.bz = G.on && G.kind === 'cube' ? G.z : C.z + C.hd;
-    var cap = G.on && G.kind === 'cube' && G.st !== 'dive' && G.rise > .5 ? 1 : 0;   // 立方體不在的時候，下面那顆按鈕也收起來
+    var cap = G.on && G.kind === 'cube' && G.st !== 'dive' && G.st !== 'fall' && G.rise > .5 ? 1 : 0;   // 立方體不在的時候，下面那顆按鈕也收起來
     if (cap !== Q.cap) { Q.cap = cap; if (capEl) capEl.classList.toggle('off', !cap); }
     C.x = C.xb + Math.sin(C.t * .07) * .22 * (1 - C.hw);
     if (G.st !== 'dive' || G.sw) F.flash *= Math.exp(-dt / .3);
@@ -867,7 +894,9 @@
     gl.uniform1f(u('uLit'), C.lit); gl.uniform2f(u('uLitC'), C.litC[0], C.litC[1]);
     gl.uniform1f(u('uModeR'), C.modeR); gl.uniform1f(u('uMode'), C.modeR > -9 ? 1 : 0); gl.uniform1f(u('uDim'), C.dim); gl.uniform1f(u('uDawn'), C.dawn);
     gl.uniform3fv(u('uTop'), C.top); gl.uniform3fv(u('uHor'), C.hor); gl.uniform3fv(u('uGlow'), C.glow);
-    gl.uniform1f(u('uForm'), s.form); gl.uniform3f(u('uFa'), F.key === 'hero' ? (NOCUBE ? -1e5 : F.bz) : F.row, C.z / CZ, F.t);   // 沒有立方體：首屏不用讓出中間那條路
+    var hz = NOCUBE ? -1e5 : F.bz;
+    gl.uniform3f(u('uTr'), Math.min(1, X.t / TDUR), X.w, X.on); gl.uniform1f(u('uFb'), X.s.form); gl.uniform3f(u('uFc'), X.key === 'hero' ? hz : X.row, C.z / CZ, X.ft);
+    gl.uniform1f(u('uForm'), s.form); gl.uniform3f(u('uFa'), F.key === 'hero' ? hz : F.row, C.z / CZ, F.t);   // 沒有立方體：首屏不用讓出中間那條路
     if (cube) { var cy = CUBEY + Math.sin(C.t * .7) * .05; hw = CUBE * G.rise; lo = cy - hw; top = cy + hw; }
     else { hw = G.hw; lo = .04; top = lo + (9.7 - lo) * G.rise; }
     gl.uniform4f(u('uG'), G.z, lo, top, G.on && G.rise > .004 ? 1 : 0); gl.uniform1f(u('uGw'), hw);
@@ -875,13 +904,13 @@
     gl.uniform3f(u('uGs'), G.row, G.row, G.zon ? G.sink : 1); gl.uniform1f(u('uGz'), G.zon ? 1 : 0);
     var ga = cube ? Q.ang : 0; gl.uniform2f(u('uGr'), Math.cos(ga), Math.sin(ga));
     gl.uniform1f(u('uFace'), cube && atlasOk ? 1 : 0); gl.uniform1f(u('uSty'), Math.max(STY, 0)); gl.uniform4f(u('uFi'), Q.fi[0], Q.fi[1], Q.fi[2], Q.fi[3]);
-    gl.uniform1f(u('uWet'), s.wet || 0); gl.uniform1f(u('uCore'), s.core || 0); gl.uniform3fv(u('uCoreC'), CORE);
+    gl.uniform1f(u('uWet'), C.wet); gl.uniform3fv(u('uCoreC'), CORE);
     gl.uniform3fv(u('uUp'), C.up); gl.uniform3fv(u('uDn'), C.dn); gl.uniform3fv(u('uUpM'), UPM); gl.uniform3fv(u('uDnM'), DNM);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (dof) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(pg2);
       gl.uniform1i(u2('uT'), 1); gl.uniform2f(u2('uRes'), W, H); gl.uniform1f(u2('uTime'), C.t % 3600); gl.uniform1f(u2('uWarp'), G.warp);
-      if (C.mode > .5) gl.uniform4f(u2('uFl'), 1, .86, .62, F.flash * .62); else gl.uniform4f(u2('uFl'), .5, .74, 1, F.flash * .62);
+      if (C.mode > .5) gl.uniform4f(u2('uFl'), 1, .86, .62, F.flash * .24); else gl.uniform4f(u2('uFl'), .5, .74, 1, F.flash * .24);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.useProgram(pg);
     }
@@ -897,6 +926,7 @@
     // 手機太慢就自動把解析度降一級（連續一秒多都慢才降，不來回跳）
     acc += dt; nfr++;
     if (nfr >= 40) { avg = acc / nfr * 1000; acc = 0; nfr = 0; if (avg > 24 && scale > .5) { slow++; if (slow >= 2) { scale *= .8; slow = 0; size(); } } else slow = 0; }
+    if (reduce && T.key !== F.key) { place(T.key); for (var q = 0; q < 160; q++) step(.05); }   // 設定「減少動態效果」的人：直接擺好，不演過場
     step(dt); draw();
     if (document.hidden || reduce) return;
     // 沒在滑的時候一秒約 60 張（120Hz 的手機省一半）；在滑、鏡頭在飛的時候照螢幕跑滿
@@ -949,7 +979,7 @@
   if (document.querySelector('main > section')) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('load', measure);
-    if (window.MutationObserver) new MutationObserver(function () { setTimeout(measure, 60); }).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
+    if (window.MutationObserver) new MutationObserver(function () { setTimeout(function () { measure(); if (T.key !== F.key) wake(); }, 60); }).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
     measure();
   }
   var rt = 0, lw = 0;
