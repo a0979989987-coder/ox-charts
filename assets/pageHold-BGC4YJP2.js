@@ -1,0 +1,2 @@
+/*! © 2026 OX Trading (Snsheng) — https://oxtrading.app — All rights reserved. 未經書面授權，禁止複製、修改、反編譯、散布。 */
+import{a as e}from"./react-KEMAEj3_.js";var t=e(()=>({open:!1,under:!1,covered:!1}));function n(e){let n=t.getState();for(let r in e)if(e[r]!==n[r]){t.setState(e);return}}export{t as n,n as t};
