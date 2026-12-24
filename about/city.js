@@ -13,6 +13,9 @@
   var cv = document.getElementById('city');
   if (!cv) return;
   var root = document.documentElement;
+  // 12/24 首頁：開 3D 要跟顯示卡要東西，慢的手機會卡一下，所以等第一眼畫出來再開（底下的靜態圖一直都在）。會員、報名頁有自己的時間點，照舊馬上開
+  if (cv.getAttribute('data-place')) boot(); else requestAnimationFrame(function () { setTimeout(boot, 0); });
+  function boot() {
   var gl = null;
   try { gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch (e) { }
   if (!gl) { root.setAttribute('data-city', 'off'); return; }
@@ -1002,7 +1005,8 @@
       if (mode && (key === 'faq' || key === 'outro' || key === 'partners')) key = 'm' + key;
       var r = s.getBoundingClientRect(), top = r.top + window.pageYOffset;
       var st = s.querySelector('.scene');                                // 大景那一屏
-      var sb = st ? st.getBoundingClientRect().bottom + window.pageYOffset : (key === 'outro' || key === 'moutro' ? top + r.height : top);
+      var est = st && root.classList.contains('lay') && !s.classList.contains('hero') && !s.classList.contains('ld');   // 這段還沒排（about.js 的「0」）
+      var sb = est ? top + window.innerHeight : st ? st.getBoundingClientRect().bottom + window.pageYOffset : (key === 'outro' || key === 'moutro' ? top + r.height : top);
       if (key === 'hero') sb = Math.max(sb, top + window.innerHeight * .75);
       secs.push({ key: key, top: top, bottom: top + r.height, stage: sb });
     }
@@ -1035,6 +1039,7 @@
   if (!FIX && document.querySelector('main > section')) {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('load', measure);
+    window.addEventListener('ox:laid', function () { measure(); wake(); });
     if (window.MutationObserver) new MutationObserver(function () { setTimeout(function () { measure(); if (T.key !== F.key) wake(); }, 60); }).observe(root, { attributes: true, attributeFilter: ['data-mode'] });
     measure();
   }
@@ -1060,5 +1065,6 @@
     step: function (dt, n) { for (var i = 0; i < (n || 1); i++) step(dt); draw(); },
     C: C, T: T, F: F, SC: SC, G: G, Q: Q, Z: Z
   };
+  }
   }
 })();

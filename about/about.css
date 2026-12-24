@@ -1213,3 +1213,6 @@ html:has(.nav.solid):not([data-city="off"]) body::before { filter: brightness(.4
   .ucp-card { left: auto; right: -8px; top: auto; bottom: 44px; width: var(--uw); }
   .ucp .bxp-tx { padding: 2px 6px 6px; }
 }
+
+/* 第一眼只排看得到的：剛打開時下面幾段先空著（高度先用估的），畫面出來之後再一段一段排好，見 about.js 的「0」 */
+.lay main > section:not(.hero):not(.ld) { content-visibility: auto; contain-intrinsic-size: auto 900px; }

@@ -2,7 +2,7 @@
    這個檔是產生的，不要直接改。原始檔在 工程/智能客服_1223，改完照那裡的 筆記.md 重新產生 */
 (function () {
 'use strict';
-window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=93ada145', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
+window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=543c3d7a', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
 // 問答引擎：不用 AI、不連網路，全部在使用者的手機上比對。Node 和瀏覽器共用，不碰畫面
 // create(brain) → { ask(字, ctx), search(字), entry(id), norm, feats }
 function create(BR, opt = {}) {

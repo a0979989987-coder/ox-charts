@@ -21,6 +21,23 @@
   var hash0 = (location.hash || '').slice(1);
   root.setAttribute('data-mode', MEMBER_IDS[hash0] ? 'member' : 'free');
 
+  // 0 第一眼只排看得到的：下面幾段等畫面出來、有空再一段一段排。網址帶 #、重新整理（要回到原本的位置）、瀏覽器不支援，都照舊一次排完
+  var nv = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  var lay = !hash0 && !!nv && nv.type === 'navigate' && !!window.CSS && !!CSS.supports && CSS.supports('content-visibility', 'auto');
+  if (lay) root.classList.add('lay');
+  root.setAttribute('data-city', 'on');   // 版面先照「有 3D 背景」排，city.js 等第一眼出來才開始；開不起來它會改成 off
+  if (!/[?&]cube=[012]/.test(location.search)) root.setAttribute('data-cube', 'off');
+  var layAll = function () {   // 馬上全部排好：要跳到下面某一段之前先叫這個，位置才會準
+    if (!lay) return;
+    lay = false; root.classList.remove('lay');
+    try { window.dispatchEvent(new Event('ox:laid')); } catch (e) {}   // 背景（city.js）重新量每一段的位置
+  };
+
+  // 網址帶 #ai 這種（功能分頁）：瀏覽器自己也會跳一次，停在那一頁的內容，分頁那排被推出畫面；跟下面 goTab 要停的地方不一樣，誰先誰後每次不同。
+  // 所以先把 # 拿掉，只讓 goTab 跳這一次，網頁載完再放回網址
+  var tab0 = { chart: 1, ai: 1, quest: 1, plaza: 1, board: 1 }[hash0] && window.history && history.replaceState;
+  if (tab0) history.replaceState(history.state, '', location.pathname + location.search);
+
   // 7 天交易訓練報名截止：台灣時間 12/15（二）18:00。過了就先加 class，報名入口一開始就不畫
   var T7_END = Date.parse('2026-12-15T18:00:00+08:00');
   var t7Over = function () { return Date.now() >= T7_END; };
@@ -42,6 +59,17 @@
   function each(list, fn) { for (var i = 0; i < list.length; i++) fn(list[i], i); }
 
   ready(function () {
+    /* 0 第一眼畫出來之後，下面幾段一段一段排 */
+    if (lay) {
+      var wait = Array.prototype.filter.call(document.querySelectorAll('main > section'), function (s) { return !s.classList.contains('hero'); });
+      var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 600 }); } : function (f) { setTimeout(f, 12); };
+      var next = function () { if (!lay) return; var s = wait.shift(); if (!s) { layAll(); return; } s.classList.add('ld'); idle(next); };
+      requestAnimationFrame(function () { requestAnimationFrame(function () { idle(next); }); });
+      document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[href^="#"], [data-mode-go]')) layAll(); }, true);   // 按目錄、切會員版
+      ['hashchange', 'touchmove', 'wheel', 'scroll', 'keydown'].forEach(function (k) { window.addEventListener(k, layAll, { passive: true }); });   // 人一開始滑就全部排好：iPhone 不會自己把位置補回來，滑到一半才排上面那幾段，畫面會跳
+      if (window.pageYOffset > 0) layAll();   // 網頁還沒好就已經開始滑了
+    }
+
     /* 1 浮上來 */
     var rv = document.querySelectorAll('[data-rv]');
     if (!root.classList.contains('rv-on')) {
@@ -138,7 +166,10 @@
       if (root.getAttribute('data-mode') !== 'free') return;
       goTab(id);
     });
-    if (TAB_IDS[hash0]) setTimeout(function () { goTab(hash0); }, 0);
+    if (TAB_IDS[hash0]) {
+      setTimeout(function () { goTab(hash0); }, 0);
+      if (tab0) window.addEventListener('load', function () { setTimeout(function () { if (!location.hash) history.replaceState(history.state, '', '#' + hash0); }, 400); });   // 網址放回原本的樣子（這樣放不會捲動）
+    }
 
     /* 7 上方進度線：捲到哪裡 */
     var prog = document.getElementById('prog');
