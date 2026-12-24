@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="ox-build" content="1798144312630" />
+    <meta name="ox-build" content="1798154381680" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co https://*.googleusercontent.com; media-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' data: blob: https://zczdxepbrczuyoobafep.supabase.co wss://zczdxepbrczuyoobafep.supabase.co https://api.alternative.me https://bitget.com https://*.bitget.com wss://bitget.com wss://*.bitget.com https://binance.com https://*.binance.com wss://binance.com wss://*.binance.com https://binance.vision https://*.binance.vision wss://binance.vision wss://*.binance.vision https://binancefuture.com https://*.binancefuture.com wss://binancefuture.com wss://*.binancefuture.com https://okx.com https://*.okx.com wss://okx.com wss://*.okx.com https://bybit.com https://*.bybit.com wss://bybit.com wss://*.bybit.com https://bingx.com https://*.bingx.com wss://bingx.com wss://*.bingx.com https://kraken.com https://*.kraken.com wss://kraken.com wss://*.kraken.com https://coinbase.com https://*.coinbase.com wss://coinbase.com wss://*.coinbase.com https://gateio.ws https://*.gateio.ws wss://gateio.ws wss://*.gateio.ws https://hyperliquid.xyz https://*.hyperliquid.xyz wss://hyperliquid.xyz wss://*.hyperliquid.xyz; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -60,51 +60,59 @@
          打包的時候它前面會自動多一段「先去抓檔案」的提示（vite.config.ts 的 ox-startup）：那些只下載、不執行，第一支執行的還是這一支 -->
     <!-- 下面到 boot.js 之前是打包時自動排的：只是叫瀏覽器「先去抓這些檔」，不會執行。第一支執行的程式還是 boot.js -->
     <link rel="preload" as="script" href="./boot.js">
-    <link rel="preload" as="style" crossorigin href="./assets/main-Dq9RfS6Z.css">
+    <link rel="preload" as="style" crossorigin href="./assets/LoginDialog-jlNbOiWl.css">
+    <link rel="preload" as="style" crossorigin href="./assets/store-P2TVKNxp.css">
+    <link rel="preload" as="style" crossorigin href="./assets/main-Mm491xyq.css">
     <link rel="preload" as="style" crossorigin href="./assets/cards-D3MPDfdd.css">
     <link rel="preload" as="style" crossorigin href="./assets/cs-BiAbFJC2.css">
-    <link rel="modulepreload" crossorigin href="./assets/main-BXFsqytN.js">
+    <link rel="modulepreload" crossorigin href="./assets/main-Cqd40Vky.js">
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-BCiCTKAo.js">
     <link rel="modulepreload" crossorigin href="./assets/react-KEMAEj3_.js">
     <link rel="modulepreload" crossorigin href="./assets/clubApi-DOHa18r3.js">
     <link rel="modulepreload" crossorigin href="./assets/i18n-BT8C_zgd.js">
-    <link rel="modulepreload" crossorigin href="./assets/ust-CN8QoQu5.js">
+    <link rel="modulepreload" crossorigin href="./assets/ust-BFbdJUCB.js">
     <link rel="modulepreload" crossorigin href="./assets/preload-helper-DclECHGd.js">
-    <link rel="modulepreload" crossorigin href="./assets/symbols-D4X7qFLq.js">
-    <link rel="modulepreload" crossorigin href="./assets/exchanges-D3YwnDCa.js">
-    <link rel="modulepreload" crossorigin href="./assets/market-CLxZ9tpY.js">
+    <link rel="modulepreload" crossorigin href="./assets/symbols-BTPzIDLU.js">
+    <link rel="modulepreload" crossorigin href="./assets/exchanges-ClhCHK90.js">
+    <link rel="modulepreload" crossorigin href="./assets/market-CNWUpOQR.js">
     <link rel="modulepreload" crossorigin href="./assets/ox_structure-BbxdRYg5.js">
     <link rel="modulepreload" crossorigin href="./assets/t7promo-ByRuneiq.js">
     <link rel="modulepreload" crossorigin href="./assets/keep-e5NOKCRZ.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-Dqkn6xSW.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-87NuB8VX.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-C4VVRiM9.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-ccnkYdrf.js">
     <link rel="modulepreload" crossorigin href="./assets/lite-BkHVplIX.js">
-    <link rel="modulepreload" crossorigin href="./assets/tickers-De98x8UM.js">
+    <link rel="modulepreload" crossorigin href="./assets/tickers-Dr6GBcQX.js">
     <link rel="modulepreload" crossorigin href="./assets/audio-Cr7F0_Y0.js">
-    <link rel="modulepreload" crossorigin href="./assets/common-BPtbTyjK.js">
-    <link rel="modulepreload" crossorigin href="./assets/cloud-DBzm8D3y.js">
-    <link rel="modulepreload" crossorigin href="./assets/realtime-BVNXY5pU.js">
-    <link rel="modulepreload" crossorigin href="./assets/points-D5_FX6bj.js">
+    <link rel="modulepreload" crossorigin href="./assets/registry-DuwHgIeU.js">
+    <link rel="modulepreload" crossorigin href="./assets/common-D9yrRAo2.js">
+    <link rel="modulepreload" crossorigin href="./assets/cloud-CVgiiypz.js">
+    <link rel="modulepreload" crossorigin href="./assets/realtime-CMyS82V2.js">
+    <link rel="modulepreload" crossorigin href="./assets/points-CXxXNl_m.js">
     <link rel="modulepreload" crossorigin href="./assets/Avatar-CORbWlxq.js">
-    <link rel="modulepreload" crossorigin href="./assets/clicks-BYSqKYB_.js">
-    <link rel="modulepreload" crossorigin href="./assets/data-DkOIatyV.js">
-    <link rel="modulepreload" crossorigin href="./assets/registry-C0-UWXml.js">
-    <link rel="modulepreload" crossorigin href="./assets/ink-BuOC5I5k.js">
-    <link rel="modulepreload" crossorigin href="./assets/shareImage-BIP5Tw2e.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-Dn0cNyz2.js">
-    <link rel="modulepreload" crossorigin href="./assets/flags-4Y1kEBgc.js">
-    <link rel="modulepreload" crossorigin href="./assets/store-zd-sbwvc.js">
-    <link rel="modulepreload" crossorigin href="./assets/SketchHost-jAy21vRC.js">
+    <link rel="modulepreload" crossorigin href="./assets/LoginDialog--vkxD6Wf.js">
+    <link rel="modulepreload" crossorigin href="./assets/clicks-CDGitsMs.js">
+    <link rel="modulepreload" crossorigin href="./assets/data-DoAFqRNm.js">
+    <link rel="modulepreload" crossorigin href="./assets/time-BTJlhkBN.js">
+    <link rel="modulepreload" crossorigin href="./assets/shareImage-DwcgsSAv.js">
+    <link rel="modulepreload" crossorigin href="./assets/Sheet-CFuq0J-m.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-BVYzIxEq.js">
+    <link rel="modulepreload" crossorigin href="./assets/daily-B_K-S-nS.js">
+    <link rel="modulepreload" crossorigin href="./assets/busy-CYc5mv7h.js">
+    <link rel="modulepreload" crossorigin href="./assets/flags-pP1hhpe-.js">
+    <link rel="modulepreload" crossorigin href="./assets/store-DhortXVg.js">
+    <link rel="modulepreload" crossorigin href="./assets/SketchHost-CfOVDKjK.js">
     <link rel="modulepreload" crossorigin href="./assets/haptic-Bfmd4Z5j.js">
-    <link rel="modulepreload" crossorigin href="./assets/marks-CO64VmdS.js">
-    <link rel="modulepreload" crossorigin href="./assets/cache-DqI3loNv.js">
-    <link rel="modulepreload" crossorigin href="./assets/feed-CRDiSNKy.js">
+    <link rel="modulepreload" crossorigin href="./assets/marks-B5cbiEsm.js">
+    <link rel="modulepreload" crossorigin href="./assets/cache-_XaIqanU.js">
+    <link rel="modulepreload" crossorigin href="./assets/feed-CIG20pvJ.js">
     <link rel="modulepreload" crossorigin href="./assets/lwc-DQPwp90o.js">
-    <meta name="ox-pre-d" content="./assets/DesktopShell-ChEm-imQ.js">
-    <meta name="ox-pre-m" content="./assets/MobileApp-jvTOkgMW.js ./assets/toolReq-IYPR2lCm.js ./assets/tickerPrefs-BGo_a4_v.js ./assets/pageHold-BGC4YJP2.js ./assets/pageCtx-68G6386n.js ./assets/CsCenter-C1msqoMd.js ./assets/TermText-xjBtVvGW.js ./assets/Orb-CASJAhsL.js ./assets/pageCtx-DRAksFVD.css ./assets/TermText-D6ErX2Se.css ./assets/Orb-CKjweAsZ.css">
+    <meta name="ox-pre-d" content="./assets/DesktopShell-BcEO_BPT.js">
+    <meta name="ox-pre-m" content="./assets/MobileApp-bXdev_jH.js ./assets/toolReq-IYPR2lCm.js ./assets/pageHold-BGC4YJP2.js ./assets/pageCtx-1xeymnFK.js ./assets/CsCenter-QYYm6-r0.js ./assets/TermText-xjBtVvGW.js ./assets/tickerPrefs-BGo_a4_v.js ./assets/Orb-B_02b12F.js ./assets/MobileApp-DdQ2lRpg.css ./assets/pageCtx-DRAksFVD.css ./assets/TermText-D6ErX2Se.css ./assets/Orb-CKjweAsZ.css">
     <script src="./boot.js"></script>
-    <script type="module" crossorigin src="./assets/main-BXFsqytN.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/main-Dq9RfS6Z.css">
+    <script type="module" crossorigin src="./assets/main-Cqd40Vky.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/LoginDialog-jlNbOiWl.css">
+    <link rel="stylesheet" crossorigin href="./assets/store-P2TVKNxp.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-Mm491xyq.css">
     <link rel="stylesheet" crossorigin href="./assets/cards-D3MPDfdd.css">
     <link rel="stylesheet" crossorigin href="./assets/cs-BiAbFJC2.css">
   </head>
