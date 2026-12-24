@@ -3,7 +3,8 @@
   --ming: 'OX Ming', 'Noto Serif TC', 'Songti TC', PMingLiU, serif; --hei: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; --hand: Iansui, 'OX Hand', 'OX Ming', cursive; }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; background: #2a150c; }
-body { font: 500 17px/1.75 var(--ming); color: var(--ink); background: #2a150c; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-x: clip; }
+body { font: 500 17px/1.75 var(--ming); color: var(--ink); background: #2a150c; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-x: clip; touch-action: pan-x pan-y; }
+@media (hover: none) { body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input { -webkit-user-select: text; user-select: text; } }
 a { color: inherit; text-decoration: none; }
 p, dd, li, .one { text-wrap: pretty; }
 :focus-visible { outline: 3px solid #1f5da8; outline-offset: 3px; }
@@ -12,14 +13,25 @@ p, dd, li, .one { text-wrap: pretty; }
 
 /* 封面 */
 .hero { position: relative; height: 120vw; max-height: 560px; background: #2a150c url(/terms/art/book.webp) center top / cover; }
-.top { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 32px; font-family: var(--hei); color: #fff; background: linear-gradient(rgba(27, 12, 6, .62), rgba(27, 12, 6, 0)); }
+.top { position: absolute; inset: 0 0 auto; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 32px; font-family: var(--hei); color: #fff; background: linear-gradient(rgba(27, 12, 6, .62), rgba(27, 12, 6, 0)); }
 .brand { display: flex; align-items: center; gap: 9px; min-height: 32px; font-size: 16px; font-weight: 800; }
 .brand b { font-weight: 800; }
 .top-r { display: flex; gap: 18px; font-size: 14.5px; font-weight: 700; }
 .top-r a { padding: 6px 0; }
 
+.top a { pointer-events: auto; }
+/* 能碰的那本書（book3d.js）：疊在照片上面，準備好了才淡進來 */
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; touch-action: pan-y; outline: 0; }
+.hero.live { cursor: default; }
+.hero:focus-within::after { content: ''; position: absolute; inset: 6px; border: 3px solid #ffe066; border-radius: 6px; pointer-events: none; }
+.hero:focus-within:not(:has(#book3d :focus-visible))::after { display: none; }
+
 /* 書頁 */
 .book { position: relative; }
+/* 第一眼只排第一組，後面幾組先空著、有空再一組一組排（page.js 的「先排看得到的」），慢的手機不用等整本排完 */
+.grp:not(:first-of-type):not(.in) { content-visibility: auto; contain-intrinsic-size: auto 3200px; }
+/* 從連結直接跳到某個詞：瀏覽器自己捲過去時也要讓開最上面的查詞紙條，不然詞的名字會被蓋住 */
+[data-k][id] { scroll-margin-top: var(--bar, 80px); }
 .pg { position: relative; padding: 24px calc(var(--edge) + 6px) 46px var(--in); background: linear-gradient(90deg, rgba(138, 111, 61, .35) 0, rgba(138, 111, 61, .11) 14px, rgba(138, 111, 61, 0) 40px), var(--paper) url(/terms/art/paper.webp) 0 0 / 256px; }
 .rh { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 7px; font-size: 15px; font-weight: 700; border-bottom: 3px double var(--ink); }
 
@@ -119,6 +131,14 @@ summary::-webkit-details-marker { display: none; }
 .tmrun .tmm { animation: min .3s ease-out var(--d) both; }
 @keyframes kin { from { opacity: 0; transform: scaleY(0); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes min { from { opacity: 0; } to { opacity: 1; } }
+
+/* 自己動手拉 */
+.tryb { display: block; width: fit-content; margin: 8px 0 0; padding: 6px 0 4px; border: 0; border-bottom: 2px solid var(--red); background: none; font: 400 19px/1.3 var(--hand); color: var(--red); -webkit-text-stroke: .45px var(--red); cursor: pointer; }
+.grip { position: absolute; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
+.grip::before { content: ''; position: absolute; inset: 6px; border: 2px solid var(--red); border-radius: 50%; background: #fffdf6; box-shadow: 0 4px 10px rgba(91, 60, 18, .28); transition: transform .15s; }
+.grip.on::before { transform: scale(1.14); }
+.grip svg { position: absolute; left: 14px; top: 14px; width: 24px !important; height: 24px !important; fill: none; stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.grip.lr svg { transform: rotate(90deg); }
 
 /* 常搞混的：對照表 */
 .mix { padding: 28px 0 32px; border-bottom: 1px solid var(--rule); }
