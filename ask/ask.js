@@ -2,7 +2,7 @@
    這個檔是產生的，不要直接改。原始檔在 工程/智能客服_1223，改完照那裡的 筆記.md 重新產生 */
 (function () {
 'use strict';
-window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=6c6498d8', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
+window.OXQ = window.OXQ || { embed: true, brain: '/ask/brain.json?v=d969ce9e', note: '打的字留在你的裝置，按「問真人」才會帶到 LINE' };
 // 問答引擎：不用 AI、不連網路，全部在使用者的手機上比對。Node 和瀏覽器共用，不碰畫面
 // create(brain) → { ask(字, ctx), search(字), entry(id), norm, feats }
 function create(BR, opt = {}) {
@@ -189,7 +189,7 @@ function create(BR, opt = {}) {
   }
 
   // 直接打算式：1+1、300*33（自己算，不用 eval）
-  function math(s) { let i = 0; s = s.replace(/[\s,=?？]/g, '').replace(/[x×]/gi, '*').replace(/÷/g, '/'); if (/^0?\d+(-\d+){2,}$|^0\d+-/.test(s) || /^\d{1,4}\/\d{1,2}(\/\d{1,4})?$/.test(s) || !/^[\d.+\-*/()%]{3,40}$/.test(s) || !/\d[)%]*[+\-*/]\(?-?\d/.test(s)) return null;
+  function math(s) { let i = 0; s = s.replace(/[\s,=?？]/g, '').replace(/[x×]/gi, '*').replace(/÷/g, '/'); if (/^0?\d+(-\d+){2,}$|^0\d+-|^7-11$/.test(s) || /^\d{1,4}\/\d{1,2}(\/\d{1,4})?$/.test(s) || !/^[\d.+\-*/()%]{3,40}$/.test(s) || !/\d[)%]*[+\-*/]\(?-?\d/.test(s)) return null;
     const num = () => { if (s[i] === '-') { i++; return -num(); } if (s[i] === '(') { i++; const v = add(); if (s[i++] !== ')') throw 0; return pct(v); } const m = /^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i)); if (!m) throw 0; i += m[0].length; return pct(+m[0]); }, pct = v => { if (s[i] === '%') { i++; return v / 100; } return v; }, mul = () => { let v = num(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], w = num(); v = o === '*' ? v * w : v / w; } return v; }, add = () => { let v = mul(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], w = mul(); v = o === '+' ? v + w : v - w; } return v; };
     try { const v = add(); return i === s.length && isFinite(v) ? v : null; } catch (e) { return null; }
   }
@@ -216,6 +216,7 @@ function create(BR, opt = {}) {
     if (YES.test(b) && ctx.offer) return out(ctx.offer, { ex: ctx.ex });
     const fam = ctx.last && BR.fam[ctx.last];
     if (FOLLOW.test(b)) return out(fam?.next || 'path-next', { ex: ctx.ex });
+    { const y = fam?.say?.find(([t]) => t.split('|').some(w => bare(w) === b)); if (y) return out(y[1], { ex: ctx.ex }); } // 這個話題裡的短追問（怎麼拿、7-11 呢）
     if (IT && /^indt?:/.test(ctx.last || '') && /^要?怎麼(加|開|打開|叫出來|弄|找)(上去)?$|^(在哪|哪裡)(裡|找|加|開)*$/.test(b) && ID.f49 !== undefined) return out('f49');
     const fq = feats(text), F = fq.F, exs = exOf(F), ex = exs[0] || null, hv = heavy(F);
     // U 和台幣互換：300u 等於多少、5000 台幣換 u
@@ -225,7 +226,7 @@ function create(BR, opt = {}) {
     if (exs.length && hv.every(f => EXS.includes(f.slice(2))) && ![...F.keys()].some(f => /^c:(how|time|fee|cost|min|maxl|notyet|what|which|wrong|cannot|diff)$/.test(f))) { if (cur?.ex?.[ex]) return out(cur.id, { ex, again: 1 }); if (exs.length === 1 && b.length <= 8) return out('ex-signup', { ex, soft: 1, alts: ['kyc-how', 'ex-support', 'ex-which'] }); }
     const x = EXACT.get(b), iv = IT ? askInd(low) : null, xi = x !== undefined && !/^(learn-ind|f17|f49)$/.test(E[x].id); // 整句剛好就是題庫裡的一題，先用那一題（「要用哪些指標」「怎麼加指標」除外：問的是某一個指標就答那一個）
     if (iv?.id && !xi) return { ...fin(iv.id, 1, ['f49', 'learn-ind']), lead: iv.lead || '' };
-    if (x !== undefined && !(E[x].amb && fam)) { const r = score(fq, ctx).filter(y => y.i !== x).slice(0, 4).map(y => y.id); return fin(E[x].id, 1, r); }
+    if (x !== undefined && !(E[x].amb === 1 && fam)) { const r = score(fq, ctx).filter(y => y.i !== x).slice(0, 4).map(y => y.id); return fin(E[x].id, 1, r); }
     if (iv?.soft) { const y = EXACT.get(bare(iv.sub)); if (y !== undefined && !E[y].talk && !E[y].amb) return fin(E[y].id, 1, iv.soft); } // 把 MACD 刪掉 → 把指標刪掉，剛好是題庫裡的一題
     // 只有「要多久」「手續費呢」：有上一題就接著答，沒有就反問
     if (!hv.length || (hv.length === 1 && EXS.includes(hv[0].slice(2)))) { const fc = Object.keys(FACET).find(k => FACET[k].some(c => F.has('c:' + c))); const fk = fc === 'cost' ? 'fee' : fc; if (fc && fam?.[fk]) return fin(fam[fk], .9, []); if (fc === 'cost' && !hv.length && nb.length <= 14) return fin('ox-free', .9, ['mem-cost', 'path-money', 'amb-fee']); if (fc && !hv.length && BR.amb[fc] && nb.length <= 10) return fin(BR.amb[fc], .9, []); }
@@ -276,7 +277,7 @@ function create(BR, opt = {}) {
 }
 
 var LOGO = "<path fill=\"#fff\" d=\"M534 16L503 8L476 8L461 11L434 22L93 221L78 232L64 246L57 255L45 277L38 301L36 332L36 663L41 693L53 719L74 745L93 759L180 812L190 812L196 809L202 802L207 788L207 557L211 532L216 515L232 481L251 454L272 431L326 378L361 353L394 337L432 326L468 322L501 324L524 329L545 337L564 347L582 360L619 397L634 405L647 408L668 407L690 398L703 388L711 379L722 359L727 335L727 187L724 163L715 140L701 120L687 107L584 44Z\"/><path fill=\"#a9d6ff\" d=\"M800 168L789 168L782 172L774 185L772 196L773 399L770 428L762 458L746 494L729 521L680 576L652 602L625 622L590 641L556 652L518 657L481 655L459 650L433 640L410 627L398 618L371 590L362 583L351 577L338 573L312 574L291 583L277 594L269 603L259 621L253 644L253 796L257 816L266 838L278 855L298 873L444 961L460 967L480 971L512 969L536 961L885 760L903 747L912 738L925 721L934 704L940 686L943 663L943 317L941 299L936 281L928 264L919 250L905 234L887 220Z\"/>";
-var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 要錢嗎？","path-money":"最少要準備多少錢？","ex-which":"交易所要選哪一家？","ox-legit":"OX 會不會是詐騙？","ex-signup":"交易所怎麼註冊？","kyc-how":"身分認證怎麼做？","kyc-doc":"身分認證要準備什麼證件？","sec-how":"驗證器怎麼裝？","ex-otp":"收不到驗證碼","buyu-how":"怎麼用台幣買 U？","send-how":"怎麼把 U 轉到 BingX 或 Bitget？","send-net":"網路要選哪一個？","send-late":"U 轉了，怎麼還沒到？","twd-late":"台幣轉了，怎麼還沒到？","mem-how":"怎麼加入 OX 會員？","mem-100u-mine":"那 100U 是付給你們嗎？","mem-have":"我已經有 BingX 帳號了怎麼辦？","mem-wait":"送出 UID 之後要等多久？","mem-dc":"怎麼連 Discord？看不到會員頻道","fut-how":"合約怎麼開單？","fut-lev":"槓桿要開幾倍？","tpsl-how":"止盈止損怎麼設？","size-how":"一單要開多大？","liq-what":"爆倉、強平是什麼？","cash-how":"賺到的錢怎麼領回銀行？","cash-time":"出金多久到銀行？","scam-fee":"說要先繳錢才能出金","frozen":"銀行帳戶被凍結、變成警示帳戶","tax":"賺錢要繳稅嗎？","learn-start":"學交易要從什麼開始學？","learn-kline":"K 線怎麼看？","learn-sr":"支撐壓力怎麼畫？","learn-123":"什麼時候可以進場？","learn-dual":"雙極交易法是什麼？","uc-what":"U 卡是什麼？","uc-apply":"U 卡怎麼申請？","uc-topup":"錢怎麼存進 U 卡？","uc-pay":"U 卡怎麼刷？","uc-back":"U 卡裡的錢可以領回來嗎？","ox-app":"有沒有 App 可以下載？","f49":"怎麼加指標？","f83":"怎麼建立快訊？","f22":"怎麼換商品？","f150":"OX AI 是什麼？能做什麼？"};
+var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 要錢嗎？","path-money":"最少要準備多少錢？","ex-which":"交易所要選哪一家？","ox-legit":"OX 會不會是詐騙？","ex-signup":"交易所怎麼註冊？","kyc-how":"身分認證怎麼做？","kyc-doc":"身分認證要準備什麼證件？","sec-how":"驗證器怎麼裝？","ex-otp":"收不到驗證碼","buyu-how":"怎麼用台幣買 U？","send-how":"怎麼把 U 轉到 BingX 或 Bitget？","send-net":"網路要選哪一個？","send-late":"U 轉了，怎麼還沒到？","twd-late":"台幣轉了，怎麼還沒到？","mem-how":"怎麼加入 OX 會員？","mem-100u-mine":"那 100U 是付給你們嗎？","mem-have":"我已經有 BingX 帳號了怎麼辦？","mem-wait":"送出 UID 之後要等多久？","mem-dc":"怎麼連 Discord？看不到會員頻道","fut-how":"合約怎麼開單？","fut-lev":"槓桿要開幾倍？","tpsl-how":"止盈止損怎麼設？","size-how":"一單要開多大？","liq-what":"爆倉、強平是什麼？","cash-how":"賺到的錢怎麼領回銀行？","cash-time":"出金多久到銀行？","scam-fee":"說要先繳錢才能出金","frozen":"銀行帳戶被凍結、變成警示帳戶","tax":"賺錢要繳稅嗎？","learn-start":"學交易要從什麼開始學？","learn-kline":"K 線怎麼看？","learn-sr":"支撐壓力怎麼畫？","learn-123":"什麼時候可以進場？","learn-dual":"雙極交易法是什麼？","uc-what":"U 卡是什麼？","uc-free":"U 卡開卡要錢嗎？","uc-ye":"U 卡年底回饋：多拿 10% 是什麼？","uc-apply":"U 卡怎麼申請？","uc-pay":"U 卡怎麼刷？","uc-back":"U 卡裡的錢可以領回來嗎？","ox-app":"有沒有 App 可以下載？","f49":"怎麼加指標？","f83":"怎麼建立快訊？","f22":"怎麼換商品？","f150":"OX AI 是什麼？能做什麼？"}, UNTIL = {"uc-ye":"2027-01-05T23:59:00+08:00"};
 /* 問 OX 的介面：搜尋、可以拖的小球、問答視窗。引擎（create）編譯時接在前面。
    設定放 window.OXQ：{ brain: 題庫網址, img: { card, vid, art }, embed: 影片能不能直接在頁面播, log: 記錄函式, note: 視窗最下面那行字 }；TITLES＝開場那幾題的標題，題庫還沒下載也能先畫出來
    頁面上任何東西加 data-oxq="find"（打開搜尋）或 data-oxq="ask"（打開問答）就會動 */
@@ -288,17 +289,17 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
     ['剛開始', ['path-start', 'ox-free', 'path-money', 'ex-which', 'ox-legit']], ['開戶認證', ['ex-signup', 'kyc-how', 'kyc-doc', 'sec-how', 'ex-otp']],
     ['買 U 轉 U', ['buyu-how', 'send-how', 'send-net', 'send-late', 'twd-late']], ['OX 會員', ['mem-how', 'mem-100u-mine', 'mem-have', 'mem-wait', 'mem-dc']],
     ['合約', ['fut-how', 'fut-lev', 'tpsl-how', 'size-how', 'liq-what']], ['出金', ['cash-how', 'cash-time', 'scam-fee', 'frozen', 'tax']],
-    ['學看圖', ['learn-start', 'learn-kline', 'learn-sr', 'learn-123', 'learn-dual']], ['U 卡', ['uc-what', 'uc-apply', 'uc-topup', 'uc-pay', 'uc-back']], ['OX 圖表', ['ox-app', 'f49', 'f83', 'f22', 'f150']],
+    ['學看圖', ['learn-start', 'learn-kline', 'learn-sr', 'learn-123', 'learn-dual']], ['U 卡', ['uc-what', 'uc-free', 'uc-ye', 'uc-apply', 'uc-pay', 'uc-back']], ['OX 圖表', ['ox-app', 'f49', 'f83', 'f22', 'f150']],
   ];
   var HOT = ['path-start', 'ex-which', 'send-how', 'send-net', 'mem-how', 'mem-100u-mine', 'tpsl-how', 'cash-how'];
   var PAGES = [
     ['OX 圖表', 'app', '看盤 圖表 看圖 app 打開ox 登入'], ['會員頁', 'member', '會員 加入會員 uid 綁定 會員區'], ['交易所新手教學', 'guide', '教學 新手 開戶 圖卡 影片 kyc 入金 出金 轉u'], ['交易名詞', 'terms', '名詞 字典 術語 意思 單字'],
-    ['免費教材', 'gift', '免費 教材 講義 福利 pdf 領'], ['交易闖關', 'quest', '闖關 題目 考試 練習 測驗'], ['全倉怎麼控風險', 'risk', '風控 全倉 風險 倉位'], ['U 卡教學', 'uc', 'u卡 刷卡 卡片'], ['LINE 官方', 'line', 'line 客服 真人 聯絡 官方'], ['LINE 社群', 'oc', '社群 群組 line 聊天'], ['Discord', 'dc', 'discord dc 直播 群組'], ['YouTube', 'yt', 'youtube yt 影片 頻道'],
+    ['免費教材', 'gift', '免費 教材 講義 福利 pdf 領'], ['交易闖關', 'quest', '闖關 題目 考試 練習 測驗'], ['全倉怎麼控風險', 'risk', '風控 全倉 風險 倉位'], ['U 卡教學', 'uc', 'u卡 刷卡 卡片 開卡 卡面 回饋'], ['LINE 官方', 'line', 'line 客服 真人 聯絡 官方'], ['LINE 社群', 'oc', '社群 群組 line 聊天'], ['Discord', 'dc', 'discord dc 直播 群組'], ['YouTube', 'yt', 'youtube yt 影片 頻道'],
   ];
   var IMG = CFG.img || {
     card: function (s, n, big) { return 'url(/guide/img/' + s + '-' + (n < 10 ? '0' : '') + n + (big ? '' : '-s') + '.webp' + (BR.iv && BR.iv[s] || '') + ') 0 0/100% 100%'; },
     vid: function (v) { return v === 'newbie1' ? 'url(/about/img/newbie.webp) 50%/cover' : v === 'newbie2' ? 'url(/ask/newbie2.webp) 50%/cover' : 'url(/guide/img/v-' + v + '.webp) 0 0/100% 100%'; },
-    art: function (id) { return 'url(/terms/art/' + id + '.webp) 50%/contain'; },
+    art: function (id) { return 'url(' + (id.charAt(0) === '/' ? id : '/terms/art/' + id + '.webp') + ') 50%/contain'; },
   };
   var P = { logo: '<svg viewBox="0 0 980 980" aria-hidden="true"><use href="#oxq-logo"/></svg>', find: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.4 15.4 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     x: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', go: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.2 10.8 8 6 12.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', out: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5h6v6M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
@@ -329,6 +330,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
   function tick() { if (state === 3 || !X || busy) return; if (X.warm(wait.length ? 26 : 12)) { state = 3; wait.splice(0).forEach(function (f) { f(X); }); } else { busy = 1; if (mc && wait.length) mc.port2.postMessage(0); else setTimeout(function () { busy = 0; tick(); }, 0); } }
   function E(id) { return X.entry(id); }
   function nm(id) { var e = X && E(id); return e ? e.t : TITLES[id]; }
+  function gone(id) { var e = X && E(id), u = e ? e.until : UNTIL[id]; return !!u && Date.now() > Date.parse(u); } // 活動過期了：不再推薦，直接問到才說已經結束
 
   // ── 狀態 ──
   var S = Object.assign({ turns: [], last: null, ex: null, offer: null }, ses('s') || {});
@@ -401,7 +403,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
   function draw() { log.textContent = ''; if (!X && S.turns.length) { log.append(h('p.oxq-load', null, '準備中…')); return; } if (S.turns.length) { S.turns.forEach(function (t) { log.append(turn(t)); }); log.scrollTop = log.scrollHeight; } else log.append(hello()); }
   function hello() {
     var list = h('div.oxq-qs'), tabs = h('div.oxq-cats', { role: 'tablist', 'aria-label': '問題分類' });
-    function pick(i, b) { cat = i; [].forEach.call(tabs.children, function (x, k) { x.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); list.textContent = ''; START[i][1].forEach(function (id) { if (nm(id)) list.append(row(id)); }); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+    function pick(i, b) { cat = i; [].forEach.call(tabs.children, function (x, k) { x.setAttribute('aria-selected', k === i ? 'true' : 'false'); }); list.textContent = ''; START[i][1].forEach(function (id) { if (nm(id) && !gone(id)) list.append(row(id)); }); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
     START.forEach(function (c, i) { tabs.append(h('button', { type: 'button', role: 'tab', on: { click: function () { pick(i, this); } } }, c[0])); }); pick(cat);
     return h('div', null, h('p.oxq-hi', null, '想問什麼，直接打'), h('p', null, '打錯字也看得懂。也可以先點下面的：'), tabs, list);
   }
@@ -432,18 +434,18 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
   function card(r, t, lastOne) {
     if (r.type === 'safe') return safe(r); if (r.type === 'url') return site(r); if (r.type === 'private') return h('div.oxq-a', null, h('h3', null, '這看起來是你的' + r.what), h('div.oxq-tx', null, paras('不要貼在這裡，我沒有記下來。\n要問問題，用文字說卡在哪一步就好。')), h('div', { style: 'height:12px' }));
     if (r.type !== 'answer') return maybe(r, t);
-    var e = E(r.id), box = h('div.oxq-a'), over = e.until && Date.now() > Date.parse(e.until); if (e.talk && !e.pick) { box.append(r.lead ? h('p.oxq-lead', { style: 'margin-top:0' }, h('span', null, r.lead)) : '', h('div.oxq-tx', { style: 'margin:0' }, paras(e.a)), btns(e.btn), h('div', { style: 'height:10px' })); var nx0 = next(e.next, r); return nx0 ? h('div', null, box, nx0) : box; }
-    box.append(h('span.oxq-tag', null, e.amb ? '再問清楚一點' : e.c), h('h3', null, e.t)); if (r.lead) box.append(h('p.oxq-lead', null, h('span', null, r.lead)));
+    var e = E(r.id), box = h('div.oxq-a'), over = gone(r.id); if (e.talk && !e.pick) { box.append(r.lead ? h('p.oxq-lead', { style: 'margin-top:0' }, h('span', null, r.lead)) : '', h('div.oxq-tx', { style: 'margin:0' }, paras(e.a)), btns(e.btn), h('div', { style: 'height:10px' })); var nx0 = next(e.next, r); return nx0 ? h('div', null, box, nx0) : box; }
+    box.append(h('span.oxq-tag', null, e.amb && !e.talk ? '再問清楚一點' : e.c), h('h3', null, e.t)); if (r.lead) box.append(h('p.oxq-lead', null, h('span', null, r.lead)));
     if (over) { box.append(h('div.oxq-tx', null, paras(e.after)), okRow(r, t)); return box; }
     var exs = e.ex ? EXO.filter(function (x) { return e.ex[x]; }) : [], cur = exs.length ? (e.ex[r.ex] ? r.ex : e.ex[S.ex] ? S.ex : exs[0]) : null, body = h('div'), nxt = h('div');
     if (exs.length > 1) { var tb = h('div.oxq-exs', { role: 'tablist', 'aria-label': '選交易所' }); exs.forEach(function (x) { tb.append(h('button', { type: 'button', role: 'tab', 'aria-selected': x === cur ? 'true' : 'false', on: { click: function () { [].forEach.call(tb.children, function (b) { b.setAttribute('aria-selected', b === this ? 'true' : 'false'); }, this); S.ex = r.ex = x; save(); fill(x); } } }, EXN[x])); }); box.append(tb); }
     box.append(body, okRow(r, t)); fill(cur); return h('div', null, box, nxt);
     function fill(x) {
       var o = (x && e.ex[x]) || {}, g = function (k) { return o[k] !== undefined ? o[k] : e[k]; }, st = g('st'), vids = (g('vid') || []).slice(), cs = pickCard(e, x), a = g('a'); body.textContent = ''; nxt.textContent = '';
-      if (e.art) body.append(h('i.oxq-art', { role: 'img', 'aria-label': e.t, style: 'background:' + IMG.art(e.art) + ' no-repeat' }));
+      if (e.art) body.append(h('i.oxq-art' + (e.art.charAt(0) === '/' ? '.w' : ''), { role: 'img', 'aria-label': e.t, style: 'background:' + IMG.art(e.art) + ' no-repeat' }));
       if (a) body.append(h('div.oxq-tx', null, paras(a))); if (e.full) body.append(full(e.full)); if (e.calc === 'size') body.append(calc(t.q));
       if (st && st.length) body.append(h('ol.oxq-st', null, st.map(function (s) { return h('li', null, s); }))); if (g('tail')) body.append(h('div.oxq-tx', null, paras(g('tail')).map(function (p) { p.style.fontWeight = 400; return p; })));
-      if (e.pick) body.append(h('div.oxq-pick', null, e.pick.map(function (p) { var q = p[1].split('#'); return h('button.oxq-row', { type: 'button', on: { click: function () { tap(q[0], q[1], p[0]); } } }, h('span', null, p[0]), h('i', { svg: P.go })); })));
+      if (e.pick) body.append(h('div.oxq-pick', null, e.pick.filter(function (p) { return !gone(p[1].split('#')[0]); }).map(function (p) { var q = p[1].split('#'); return h('button.oxq-row', { type: 'button', on: { click: function () { tap(q[0], q[1], p[0]); } } }, h('span', null, p[0]), h('i', { svg: P.go })); })));
       if (cs && BR.V[cs[0]] && vids.indexOf(cs[0]) < 0) vids.push(cs[0]); vids.slice(0, 2).forEach(function (v) { body.append(video(v)); }); if (cs) body.append(strip(cs[0], cs[1])); body.append(btns(g('btn')));
       if (e.term && !e.kind) body.append(h('p.oxq-more', null, h('a', { href: BR.U.terms + '#' + e.term, target: '_blank', rel: 'noopener' }, '看名詞圖解')));
       var n = lastOne && next(g('next'), r); if (n) nxt.append(n);
@@ -463,7 +465,7 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
   function lineBtn(q) { // 到 LINE 問真人，問題先幫他打好
     var u = BR && BR.U.line || 'https://lin.ee/pSdJA49'; if (q) u = 'https://line.me/R/oaMessage/%40963zmrfw/?' + encodeURIComponent('我想問：' + q + (S.ex ? '\n交易所：' + EXN[S.ex] : '') + '\n卡在哪一步：'); return h('a.oxq-btn.line', { href: u, target: '_blank', rel: 'noopener', svg: P.out }, '到 LINE 問真人');
   }
-  function next(ids, r) { var seen = S.turns.slice(-5).map(function (t) { return t.rs[0].id; }), l = (ids || []).filter(function (n) { var i = n.split('#')[0]; return i !== r.id && E(i); }); l.sort(function (a, b) { return (seen.indexOf(a) >= 0) - (seen.indexOf(b) >= 0); }); if (!l.length) return null; return h('div.oxq-nx', null, h('p', null, '接著可能會問'), l.slice(0, 3).map(function (n) { var i = n.split('#'); return h('button', { type: 'button', on: { click: function () { tap(i[0], i[1]); } } }, E(i[0]).t); })); }
+  function next(ids, r) { var seen = S.turns.slice(-5).map(function (t) { return t.rs[0].id; }), l = (ids || []).filter(function (n) { var i = n.split('#')[0]; return i !== r.id && E(i) && !gone(i); }); l.sort(function (a, b) { return (seen.indexOf(a) >= 0) - (seen.indexOf(b) >= 0); }); if (!l.length) return null; return h('div.oxq-nx', null, h('p', null, '接著可能會問'), l.slice(0, 3).map(function (n) { var i = n.split('#'); return h('button', { type: 'button', on: { click: function () { tap(i[0], i[1]); } } }, E(i[0]).t); })); }
   function okRow(r, t) {
     var bar = h('div.oxq-ok'), good = h('button', { type: 'button', on: { click: function () { rec({ lid: t.lid, ok: 1 }); bar.textContent = ''; bar.append(h('span', null, '好，還有問題再打。')); } } }, '有解決');
     var no = h('button', { type: 'button', on: { click: function () { rec({ lid: t.lid, ok: 0 }); var a = (r.alts || []).filter(function (i) { var e = E(i); return e && !e.talk && !e.amb && i !== r.id; }).slice(0, 4); if (!a.length && X.ready) a = X.search(E(r.id).t).map(function (s) { return s.id; }).filter(function (i) { return i !== r.id && !E(i).talk && !E(i).amb; }).slice(0, 3);
@@ -502,9 +504,9 @@ var TITLES = {"path-start":"我是新手，要從哪裡開始？","ox-free":"OX 
     if (!q) { var rc = mem('rec') || []; if (rc.length) out.append(title('最近搜過'), h('div.oxq-chips', null, rc.map(function (t) { return h('button', { type: 'button', on: { click: function () { fi.value = t; paint(); fi.focus(); } } }, t); }))); out.append(title('大家常問'), h('div.oxq-list', null, HOT.map(function (id) { return row(id); }))); return; }
     if (!X || !X.ready) { out.append(title(fail ? '現在連不上，等一下再試' : '準備中…')); return; }
     var L = X.search(q), r = X.ask(q, {}), top = L[0] ? L[0].s : 0, used = {}, vs = [], own = [], faq = [], tm = [];
-    if (r.type === 'answer') { var e = E(r.id), v = e.ex && (e.ex[r.ex] || e.ex[EXO.filter(function (x) { return e.ex[x]; })[0]]) || {}, tx = (e.kind === 'ind' ? (r.lead || '') + first(e.a) : r.lead) || first(v.a || e.a) || (v.st || e.st || []).slice(0, 2).join('，'); used[r.id] = 1; out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('span.oxq-tag', null, '直接回答'), h('b', null, e.talk ? first(e.a) : e.t), !e.talk && h('p', null, tx), h('em', null, '看完整回答'))); }
+    if (r.type === 'answer') { var e = E(r.id), v = e.ex && (e.ex[r.ex] || e.ex[EXO.filter(function (x) { return e.ex[x]; })[0]]) || {}, tx = gone(r.id) ? e.after : (e.kind === 'ind' ? (r.lead || '') + first(e.a) : r.lead) || first(v.a || e.a) || (v.st || e.st || []).slice(0, 2).join('，'); used[r.id] = 1; out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('span.oxq-tag', null, '直接回答'), h('b', null, e.talk ? first(e.a) : e.t), !e.talk && h('p', null, tx), h('em', null, '看完整回答'))); }
     if (r.type === 'safe' || r.type === 'url' || r.type === 'private') { out.append(h('button.oxq-top', { type: 'button', on: { click: function () { direct(q); } } }, h('b', null, r.type === 'url' ? '對這個網址是不是真的' : r.type === 'safe' && r.id === 'crisis' ? '先停一下，這裡有人可以說說話' : '這種資料不要打在這裡'), h('em', null, '打開看'))); return; }
-    L.forEach(function (s) { var e = E(s.id); if (!used[s.id] && !e.talk && !e.amb && s.s >= top * .45) (e.kind === 'faq' ? faq : e.kind === 'term' ? tm : own).push(s.id); if (!e.kind && s.s >= top * .62) (e.vid || []).concat(EXO.reduce(function (a, x) { return a.concat(e.ex && e.ex[x] && e.ex[x].vid || []); }, []), Object.keys(e.card || {})).forEach(function (v) { if (BR.V[v] && vs.indexOf(v) < 0) vs.push(v); }); });
+    L.forEach(function (s) { var e = E(s.id); if (!used[s.id] && !e.talk && !e.amb && !gone(s.id) && s.s >= top * .45) (e.kind === 'faq' ? faq : e.kind === 'term' ? tm : own).push(s.id); if (!e.kind && s.s >= top * .62) (e.vid || []).concat(EXO.reduce(function (a, x) { return a.concat(e.ex && e.ex[x] && e.ex[x].vid || []); }, []), Object.keys(e.card || {})).forEach(function (v) { if (BR.V[v] && vs.indexOf(v) < 0) vs.push(v); }); });
     var F = X.feats(q).F, xs = EXO.filter(function (x) { return F.has('c:' + x); }); if (xs.length) vs.sort(function (a, b) { return xs.some(function (x) { return b.slice(-x.length) === x; }) - xs.some(function (x) { return a.slice(-x.length) === x; }); });
     var n = X.norm(q).replace(/ /g, ''), pg = PAGES.filter(function (p) { return (p[0] + ' ' + p[2]).toLowerCase().split(' ').some(function (k) { return k.length > 1 && (n.indexOf(k) >= 0 || (n.length > 1 && k.indexOf(n) >= 0)); }); }).slice(0, 3);
     if (own.length) out.append(title(r.type === 'answer' ? '也可能是' : '你可能要找'), h('div.oxq-list', null, own.slice(0, 5).map(function (id) { return row(id, null, null, q); })));
