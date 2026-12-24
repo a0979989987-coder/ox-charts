@@ -31,6 +31,9 @@
   // 12/11 Bitget 12 月新用戶活動：到 2026/12/31 23:59（台北），過了活動卡（data-bg）收起來
   var BG_END = Date.parse('2026-12-31T23:59:59+08:00');
   if (Date.now() >= BG_END) root.classList.add('bg-over');
+  // 12/24 Bitget Wallet U 卡年底回饋：到 2027/1/5 23:59（台北），過了首頁那張 U 卡活動卡（data-uc）收起來
+  var UC_END = Date.parse('2027-01-05T23:59:59+08:00');
+  if (Date.now() >= UC_END) root.classList.add('uc-over');
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();

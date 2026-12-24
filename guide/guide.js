@@ -1,6 +1,11 @@
 // OX 交易所新手教學 /guide/：每課的交易所分頁（沒有 JS 時全部攤開，各自有標題）
 (function () {
   'use strict';
+  // U 卡年底回饋到 2027/1/5 23:59（台北）：過了把那一段（data-ye）收起來，舊連結帶到 U 卡教學
+  if (Date.now() >= Date.parse('2027-01-05T23:59:59+08:00')) {
+    document.documentElement.classList.add('ye-over');
+    if (location.hash === '#ucback') location.replace('#ucard');
+  }
   document.querySelectorAll('.tabs').forEach(function (bar) {
     var sec = bar.parentNode, btns = bar.querySelectorAll('button');
     sec.classList.add('js-tabs');

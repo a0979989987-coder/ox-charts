@@ -34,3 +34,36 @@ html { scroll-behavior: auto; }
 .uc .eyebrow { color: #5fe6f2; } .uc-top { border-top: 1px solid rgba(43, 228, 255, .5); } .uc .pane h3 { display: none; } .uc-n { margin: 12px 0 0; font-size: 15px; color: var(--t2); }
 .uc .route b { background: #00c8e0; color: #001318; }
 @media (min-width: 761px) { .has-v { display: grid; grid-template-columns: 270px 1fr; grid-template-rows: auto 1fr; column-gap: 28px; align-items: start; margin-top: 20px; } .has-v .vid { grid-row: 1 / 3; width: 270px; margin: 0; } .has-v .vid.on { width: 270px; } .has-v .vid-n { margin: 0 0 14px; text-align: left; } .has-v .gal { min-width: 0; margin-top: 0; grid-auto-columns: calc((100% - 24px) / 3); } }
+/* 12/24 U 卡：開卡免費＋OX 專屬卡面。青色一大塊、黑卡疊在上面探出邊 */
+.ucf { --cw: min((100vw - 189px) * 1.12, 300px); position: relative; margin-top: max(26px, calc(var(--cw) * .682 - 86px)); padding: 104px 20px 20px; border-radius: 24px; color: #04151c; background: linear-gradient(165deg, #8cf3ff 0%, #5fe4f8 42%, #35cfec 100%); }
+.ucf p, .ucf h3 { margin: 0; }
+.ucf-lg { position: absolute; left: 20px; top: 70px; display: flex; align-items: center; gap: 7px; } .ucf-lg img { width: 24px; height: auto; } .ucf-lg img + img { width: 104px; margin-top: 2px; }
+.ucf-card { position: absolute; right: -14px; top: 104px; width: var(--cw); height: auto; transform: translateY(-100%); filter: drop-shadow(0 18px 18px rgba(0, 45, 62, .42)); }
+.ucf h3 { font-size: 58px; line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+.ucf .ucf-p { margin-top: 8px; font-size: 17px; line-height: 1.55; } .ucf-p span, .ye span { display: inline-block; } .ucf-p b { display: block; font-weight: 800; }
+.ucf-go { display: grid; gap: 12px; margin-top: 16px; }
+.ucf-b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 22px; border-radius: 16px; font-size: 18px; font-weight: 800; color: #fff; background: #04151c; } .ucf-b i { font-style: normal; color: #5fe6f2; } .ucf-b:active { opacity: .86; }
+.ucf-c { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; } .ucf-c b { font-size: 19px; letter-spacing: .04em; }
+.ucf .copy { min-height: 44px; margin-left: 4px; padding: 0 18px; border-radius: 22px; color: #04151c; border-color: rgba(4, 21, 28, .45); font-weight: 700; } .ucf .copy.ok { color: #04151c; border-color: #04151c; }
+/* 年底回饋：一張收據 */
+.ye { margin-top: 24px; }
+.rc-w { filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .5)); }
+.rc { padding: 24px 20px 34px; color: #14181c; background: linear-gradient(#fdfcf8, #f3f1ea); -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; }
+.rc p { margin: 0; } .rc ul { list-style: none; margin: 0; padding: 0; }
+.rc .rc-t { padding-bottom: 14px; text-align: center; font: 700 16px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .02em; border-bottom: 2px dashed #b9b5a8; }
+.rc li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; align-items: center; padding: 14px 0; } .rc li + li { border-top: 1px solid #dedacd; }
+.rc li img { width: 62px; height: 62px; } .rc li p { font-size: 15px; line-height: 1.55; color: #4a5056; } .rc li b { display: block; font-size: 18px; line-height: 1.4; color: #14181c; }
+.rc dl { margin: 0; padding-top: 14px; border-top: 2px dashed #b9b5a8; } .rc dl div { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; line-height: 1.9; } .rc dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rc dl .rc-b { font-size: 24px; line-height: 1.6; font-weight: 800; } .rc .rc-b dd { font-weight: 900; }
+.ye-n { margin-top: 26px; } .ye-n ol { list-style: none; margin: 0; padding: 0; counter-reset: y; }
+.ye-n li { position: relative; padding-left: 34px; font-size: 16px; line-height: 1.6; color: var(--t2); counter-increment: y; } .ye-n li + li { margin-top: 16px; } .ye-n li::before { content: counter(y); position: absolute; left: 0; top: 0; font-size: 20px; line-height: 1.3; font-weight: 800; color: #5fe6f2; font-variant-numeric: tabular-nums; }
+.ye-n b { display: block; font-size: 18px; line-height: 1.45; color: var(--t1); } .ye-x { margin: 20px 0 20px; padding-top: 18px; border-top: 1px solid var(--line2); font-size: 16px; color: var(--t2); }
+.ye .ucf-b { color: #04151c; background: #5fe4f8; } .ye .ucf-b i { color: inherit; }
+.ye-over [data-ye] { display: none !important; }
+@media (max-width: 359px) { .ucf h3 { font-size: 50px; } }
+@media (min-width: 761px) {
+  .ucf { min-height: 292px; margin-top: 50px; padding: 76px 36px 32px; } .ucf-lg { left: 36px; top: 28px; gap: 8px; } .ucf-lg img { width: 28px; } .ucf-lg img + img { width: 122px; margin-top: 3px; }
+  .ucf-card { right: -30px; top: -34px; width: min(432px, 48vw); transform: none; } .ucf h3 { font-size: 68px; } .ucf-p { max-width: 400px; }
+  .ucf-go { display: flex; align-items: center; gap: 20px; margin-top: 20px; }
+  .ye { display: grid; grid-template-columns: 400px 1fr; gap: 44px; align-items: start; margin-top: 28px; } .rc { padding: 28px 26px 38px; } .ye-n { margin-top: 6px; } .ye-n .ucf-b { width: max-content; }
+}

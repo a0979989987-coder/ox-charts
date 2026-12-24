@@ -1199,3 +1199,17 @@ html:has(.nav.solid):not([data-city="off"]) body::before { filter: brightness(.4
 /* 卡片裡最小的字、頁尾的風險聲明 */
 .bxp-tx small, .ex-row small { color: #a0a7b2; }
 .risk p, .copy, .fbrand p { color: #8d939d; }
+/* 12/24 U 卡活動卡：左邊（手機在上面）青色塊放 OX 卡面＋Bitget Wallet 標誌。卡片探出邊，標誌永遠在卡片下面，不會被蓋到 */
+.ucp { margin: 56px auto 36px; }
+.ucp-vis { position: relative; flex: none; width: 236px; min-height: 226px; border-radius: 12px; background: linear-gradient(160deg, #8cf3ff 0%, #5fe4f8 45%, #35cfec 100%); }
+.ucp-i, .ucp-w { position: absolute; height: auto; } .ucp-i { left: 16px; bottom: 16px; width: 26px; } .ucp-w { left: 49px; bottom: 19px; width: 112px; }
+.ucp-card { position: absolute; left: -20px; top: -22px; width: 264px; max-width: none; height: auto; filter: drop-shadow(0 14px 14px rgba(0, 45, 62, .42)); }
+.ucp .bxp-tag, .ucp .bxp-go, .ucp .bxp-li i { color: #5ff0fa; }
+.uc-over [data-uc] { display: none !important; }
+@media (max-width: 640px) {
+  .ucp { --uw: min((100vw - 72px) * .76, 300px); flex-direction: column; margin-top: 66px; }
+  .ucp-vis { width: 100%; min-height: calc(var(--uw) * .682 + 12px); }
+  .ucp-i { left: 14px; bottom: 13px; width: 24px; } .ucp-w { left: 45px; bottom: 16px; width: 104px; }
+  .ucp-card { left: auto; right: -8px; top: auto; bottom: 44px; width: var(--uw); }
+  .ucp .bxp-tx { padding: 2px 6px 6px; }
+}
