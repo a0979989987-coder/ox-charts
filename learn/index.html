@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- OX 教學：從 0 學交易影片、台幣入金（MAX／幣託）、全倉風控、OX 圖表怎麼用。
+<!-- OX 教學：六站一條路（看懂、開戶、換 U、會員、下單、領回）。海報連到 /guide/ 那一課；看過的打勾、「接著走」只記在這台裝置（road.js）。
      官網 /about 選單「教學」連到這裡。圖卡點了全螢幕看、左右滑；沒有 JS 也能直接開圖。 -->
 <html lang="zh-Hant-TW">
 <head>
@@ -9,13 +9,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050608">
 <meta name="color-scheme" content="dark">
-<title>OX 教學｜從 0 學交易、台幣入金、全倉風控</title>
+<title>OX 新手教學｜從看懂盤到把錢領回來，一共 6 站</title>
 <!-- 分享預覽 -->
 <link rel="canonical" href="https://oxtrading.app/learn/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OX Trading">
 <meta property="og:title" content="OX 教學｜從 0 學交易">
-<meta property="og:description" content="從開戶入金到看懂風險，照順序看就好。">
+<meta property="og:description" content="從看懂盤到把錢領回來，照順序走就好。">
 <meta property="og:url" content="https://oxtrading.app/learn/">
 <meta property="og:image" content="https://oxtrading.app/about/og/learn.jpg?v=1">
 <meta property="og:image:width" content="1200">
@@ -23,13 +23,15 @@
 <meta property="og:image:alt" content="OX 教學｜從 0 學交易">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /分享預覽 -->
-<meta name="description" content="OX Trading 的免費教學：從 0 學交易影片、台幣怎麼用 MAX／幣託換 USDT 入金、全倉怎麼控風險、OX 圖表怎麼用。">
+<meta name="description" content="OX Trading 的免費新手教學，一共 6 站：看懂盤、開戶、台幣換 USDT、加入會員、下第一單、把錢領回銀行。每一課都有圖卡，交易所的操作還有影片。">
 <link rel="icon" href="/about/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/learn/learn.css?v=1225">
+<link rel="stylesheet" href="/learn/learn.css?v=1226">
+<link rel="stylesheet" href="/learn/road.css?v=1">
 <script src="/learn/learn.js" defer></script>
+<script src="/learn/road.js?v=1" defer></script>
 <script src="/terms/pop.js" data-in=".lede,.note" defer></script>
 <link rel="stylesheet" href="/ask/ask.css?v=bc9545f1">
-<script src="/ask/ask.js?v=ebbae703" defer></script>
+<script src="/ask/ask.js?v=173af5ba" defer></script>
 </head>
 <body>
 <header class="top">
@@ -39,18 +41,17 @@
 
 <main class="wrap">
   <section class="intro">
-    <h1>教學</h1>
-    <p>從開戶入金到看懂風險，照順序看就好。圖卡點一下可以放大，左右滑看下一張。</p>
-    <nav class="chips" aria-label="教學目錄">
-      <a href="/guide/">交易所新手教學</a><a href="/terms/">交易名詞</a><a href="#video">從 0 學交易</a><a href="#deposit">台幣入金</a><a href="#risk">全倉風控</a><a href="#oxchart">OX 圖表怎麼用</a>
-    </nav>
-    <a class="ref-btn guide-go" href="/guide/"><b>交易所新手教學</b><span>Bitget、BingX、MAX、幣託：開戶、KYC、買 U、轉 U、合約、出金，一步一張圖</span><i aria-hidden="true">›</i></a>
+    <h1>新手照這條路走</h1>
+    <p>從看懂盤到把錢領回來，一共 6 站。做完一站，再往下一站。</p>
+    <nav class="line" aria-label="六站目錄"><a href="#see"><i>1</i>看懂</a><a href="#open"><i>2</i>開戶</a><a href="#money"><i>3</i>換 U</a><a href="#join" class=au><i>4</i>會員</a><a href="#trade"><i>5</i>下單</a><a href="#out"><i>6</i>領回</a></nav>
+    <a class="go" id="go" href="#see" hidden><span>接著走</span><b></b><i aria-hidden="true">›</i></a>
   </section>
 
-  <section class="sec" id="video" aria-labelledby="h-video">
-    <p class="eyebrow">影片</p>
-    <h2 id="h-video">從 0 學交易</h2>
-    <p class="lede">給完全沒碰過交易的人。一集講一件事，主角拿 500U 從頭學，從下載交易所、入金開始講。</p>
+  <div class="road">
+  <section class="st" id="see" aria-labelledby="h-see">
+    <span class="no" aria-hidden="true">1</span><span class="old" id="video"></span>
+    <h2 id="h-see">先看懂，還不用錢</h2>
+    <p class="lede">兩支影片看完，再打開 OX 圖表自己點一次。</p>
     <div class="vids">
       <a class="vid" href="https://youtu.be/Dw18zikzd5k" target="_blank" rel="noopener noreferrer">
         <img src="/about/img/newbie.webp" width="1280" height="720" alt="〈從 0 開始學交易〉第 1 集封面" loading="lazy" decoding="async">
@@ -63,21 +64,38 @@
         <span class="vid-cap">第 2 集：K 線到底是什麼</span>
       </a>
     </div>
-    <a class="lnk" href="https://www.youtube.com/playlist?list=PLU7U5i9TmIpk" target="_blank" rel="noopener noreferrer">看整個播放清單<i aria-hidden="true">›</i></a>
+    <h3 class="h3" id="oxchart">OX 圖表怎麼用<small>圖卡 7 張</small></h3>
+    <div class="gal" data-g="oxchart">
+      <a href="/learn/img/oxnew-01.webp"><img src="/learn/img/oxnew-01-s.webp" width="432" height="540" alt="OX 新手 8 步" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-02.webp"><img src="/learn/img/oxnew-02-s.webp" width="432" height="540" alt="第 1 步：打開 OX" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-03.webp"><img src="/learn/img/oxnew-03-s.webp" width="432" height="540" alt="第 2 步：換商品" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-04.webp"><img src="/learn/img/oxnew-04-s.webp" width="432" height="540" alt="第 3 步：換週期" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-05.webp"><img src="/learn/img/oxnew-05-s.webp" width="432" height="540" alt="第 4 步：畫一條線" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-06.webp"><img src="/learn/img/oxnew-06-s.webp" width="432" height="540" alt="第 5 步：加一個指標" loading="lazy" decoding="async"></a>
+      <a href="/learn/img/oxnew-07.webp"><img src="/learn/img/oxnew-07-s.webp" width="432" height="540" alt="TradingView 要付錢的，這裡免費" loading="lazy" decoding="async"></a>
+    </div>
+    <a class="lnk" href="https://oxtrading.app/" rel="noopener">打開 OX 圖表<i aria-hidden="true">›</i></a>
   </section>
 
-  <section class="sec" id="deposit" aria-labelledby="h-deposit">
-    <p class="eyebrow">圖卡・7 張</p>
-    <h2 id="h-deposit">台幣怎麼入金</h2>
-    <p class="lede">BingX、Bitget 不收台幣。先在 MAX 或幣託把台幣換成 USDT，再轉過去。身分驗證要等幾天，先做。</p>
-    <div class="gal" data-g="deposit">
-      <a href="/learn/img/deposit-01.webp"><img src="/learn/img/deposit-01-s.webp" width="432" height="540" alt="台幣怎麼變成 USDT 存進交易所：銀行帳戶 → MAX 或幣託 → BingX／Bitget" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-02.webp"><img src="/learn/img/deposit-02-s.webp" width="432" height="540" alt="第 1 步：選一家台灣交易所註冊，MAX 或幣託" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-03.webp"><img src="/learn/img/deposit-03-s.webp" width="432" height="540" alt="第 2 步：做身分驗證，綁自己的銀行帳戶" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-04.webp"><img src="/learn/img/deposit-04-s.webp" width="432" height="540" alt="第 3 步：轉台幣進去，買 USDT" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-05.webp?v=1222"><img src="/learn/img/deposit-05-s.webp?v=1222" width="432" height="540" alt="第 4 步：到 BingX／Bitget 拿入金地址，網路選 BEP20" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-06.webp?v=1222"><img src="/learn/img/deposit-06-s.webp?v=1222" width="432" height="540" alt="第 5 步：回 MAX／幣託把 USDT 提領過去，網路要一樣" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/deposit-07.webp"><img src="/learn/img/deposit-07-s.webp" width="432" height="540" alt="第 6 步：到帳了，回 OX 會員頁" loading="lazy" decoding="async"></a>
+  <section class="st" id="open" aria-labelledby="h-open">
+    <span class="no" aria-hidden="true">2</span>
+    <h2 id="h-open">開好帳戶</h2>
+    <p class="lede">身分認證要等幾天，先做。</p>
+    <div class="pos">
+      <a class="po" href="/guide/#signup" data-k="signup"><img src="/guide/img/signup-bitget-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>開戶＋找 UID</b><small>Bitget、BingX</small></a>
+      <a class="po" href="/guide/#kyc" data-k="kyc"><img src="/guide/img/kyc-max-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>身分認證（KYC）</b><small>四家都有</small></a>
+      <a class="po" href="/guide/#security" data-k="security"><img src="/guide/img/security-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>驗證器＋防詐</b><small>放錢之前先做</small></a>
+    </div>
+  </section>
+
+  <section class="st" id="money" aria-labelledby="h-money">
+    <span class="no" aria-hidden="true">3</span><span class="old" id="deposit"></span>
+    <h2 id="h-money">把台幣換成 USDT</h2>
+    <p class="lede">BingX、Bitget 不收台幣。先在 MAX 或幣託換成 USDT，再轉過去。</p>
+    <div class="pos">
+      <a class="po" href="/guide/#buyu" data-k="buyu"><img src="/guide/img/buyu-max-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>台幣買 USDT</b><small>MAX、幣託</small></a>
+      <a class="po" href="/guide/#sendu" data-k="sendu"><img src="/guide/img/sendu-max-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>把 USDT 轉過去</b><small>網路選 BEP20</small></a>
+      <a class="po" href="/guide/#big" data-k="big"><img src="/guide/img/bigdeposit-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>大筆資金入金</b><small>錢比較多的再看</small></a>
     </div>
     <div class="ref">
       <a class="ref-btn" href="https://max.maicoin.com/signup?r=17bd6287" target="_blank" rel="noopener noreferrer"><b>MAX</b><span>用 OX 的邀請連結註冊</span><i aria-hidden="true">↗</i></a>
@@ -87,9 +105,28 @@
     <p class="note">轉 USDT 時，兩邊的「網路」一定要選一樣；第一次先轉小額。手續費以提領頁面為準。</p>
   </section>
 
-  <section class="sec" id="risk" aria-labelledby="h-risk">
-    <p class="eyebrow">圖卡・8 張</p>
-    <h2 id="h-risk">全倉怎麼控風險</h2>
+  <section class="st au" id="join" aria-labelledby="h-join">
+    <span class="no" aria-hidden="true">4</span>
+    <h2 id="h-join">加入 OX 會員</h2>
+    <p class="lede">免費。用 OX 的連結註冊、做完 KYC、帳戶有 100 USDT（大約 3,300 台幣）就能開通。</p>
+    <div class="pos">
+      <a class="po au" href="/guide/#oxmember" data-k="oxmember"><img src="/guide/img/oxmember-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>加入 OX 會員</b><small>圖卡 10 張</small></a>
+      <div class="side"><p>開通後看得到直播回放、進階教材、會員指標和 Discord 會員頻道。</p><a class="gold" href="/member/">成為 OX 會員<i aria-hidden="true">›</i></a></div>
+    </div>
+  </section>
+
+  <section class="st" id="trade" aria-labelledby="h-trade">
+    <span class="no" aria-hidden="true">5</span>
+    <h2 id="h-trade">下第一單</h2>
+    <p class="lede">先買現貨，用假錢練過，再碰合約。順序不要跳。</p>
+    <div class="pos">
+      <a class="po" href="/guide/#spot" data-k="spot"><img src="/guide/img/spot-bitget-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>現貨買賣</b><small>沒有槓桿</small></a>
+      <a class="po" href="/guide/#order" data-k="order"><img src="/guide/img/ordertypes-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>市價單、限價單</b><small>差在哪</small></a>
+      <a class="po" href="/guide/#demo" data-k="demo"><img src="/guide/img/demo-bitget-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>模擬盤</b><small>假錢練習</small></a>
+      <a class="po" href="/guide/#futures" data-k="futures"><img src="/guide/img/futures-bitget-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>第一次開合約</b><small>一定設止損</small></a>
+      <a class="po" href="/guide/#tpsl" data-k="tpsl"><img src="/guide/img/tpsl-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>止盈止損怎麼設</b><small>下單前先決定</small></a>
+    </div>
+    <h3 class="h3" id="risk">全倉怎麼控風險<small>圖卡 8 張</small></h3>
     <p class="lede">強平價那麼遠，為什麼還是爆倉？開單前算三個數：開多少、強平在哪、有效槓桿。</p>
     <div class="gal" data-g="risk">
       <a href="/learn/img/risk-01.webp"><img src="/learn/img/risk-01-s.webp" width="432" height="540" alt="強平價那麼遠，為什麼還是爆倉？" loading="lazy" decoding="async"></a>
@@ -103,27 +140,24 @@
     </div>
   </section>
 
-  <section class="sec" id="oxchart" aria-labelledby="h-oxchart">
-    <p class="eyebrow">圖卡・7 張</p>
-    <h2 id="h-oxchart">OX 圖表怎麼用</h2>
-    <p class="lede">不用下載，打開瀏覽器就能看盤。換商品、換週期、畫線、加指標，電腦手機一起。</p>
-    <div class="gal" data-g="oxchart">
-      <a href="/learn/img/oxnew-01.webp"><img src="/learn/img/oxnew-01-s.webp" width="432" height="540" alt="OX 新手 8 步" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-02.webp"><img src="/learn/img/oxnew-02-s.webp" width="432" height="540" alt="第 1 步：打開 OX" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-03.webp"><img src="/learn/img/oxnew-03-s.webp" width="432" height="540" alt="第 2 步：換商品" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-04.webp"><img src="/learn/img/oxnew-04-s.webp" width="432" height="540" alt="第 3 步：換週期" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-05.webp"><img src="/learn/img/oxnew-05-s.webp" width="432" height="540" alt="第 4 步：畫一條線" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-06.webp"><img src="/learn/img/oxnew-06-s.webp" width="432" height="540" alt="第 5 步：加一個指標" loading="lazy" decoding="async"></a>
-      <a href="/learn/img/oxnew-07.webp"><img src="/learn/img/oxnew-07-s.webp" width="432" height="540" alt="TradingView 要付錢的，這裡免費" loading="lazy" decoding="async"></a>
+  <section class="st" id="out" aria-labelledby="h-out">
+    <span class="no" aria-hidden="true">6</span>
+    <h2 id="h-out">把錢拿回來</h2>
+    <p class="lede">賺到的要會領回銀行，也可以放進卡片直接刷。</p>
+    <div class="pos">
+      <a class="po" href="/guide/#cashout" data-k="cashout"><img src="/guide/img/cashout-max-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>出金回銀行</b><small>MAX、幣託</small></a>
+      <a class="po" href="/guide/#ucard" data-k="ucard"><img src="/guide/img/uc-what-01-s.webp" width="270" height="480" alt="" loading="lazy" decoding="async"><b>U 卡教學</b><small>8 課，想刷卡再看</small></a>
     </div>
-    <a class="lnk" href="https://oxtrading.app/" rel="noopener">打開 OX 圖表<i aria-hidden="true">›</i></a>
   </section>
 
-  <section class="sec" id="terms" aria-labelledby="h-terms">
-    <p class="eyebrow">交易名詞</p>
-    <h2 id="h-terms">看不懂的字，來這裡查</h2>
-    <p class="lede">平衡、套保、流動性是什麼？每個詞一句白話，重點的詞有真的行情圖。有點點底線的字，點一下會跳出解釋。</p>
-    <a class="lnk" href="/terms/">打開名詞表<i aria-hidden="true">›</i></a>
+  </div>
+
+  <section class="any" id="terms" aria-labelledby="h-terms">
+    <h2 id="h-terms">隨時可以翻</h2>
+    <div class="ref">
+      <a class="ref-btn" href="/terms/"><b>交易名詞</b><span>看不懂的字，一句白話，重點的詞有真的行情圖</span><i aria-hidden="true">›</i></a>
+      <a class="ref-btn" href="/gift/"><b>〈從零開始學交易〉三本書</b><span>免費 PDF，手機直接看</span><i aria-hidden="true">›</i></a>
+    </div>
   </section>
 
   <footer class="foot">
