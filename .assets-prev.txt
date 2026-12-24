@@ -96,7 +96,7 @@ flags-Dr-lbl7c.js
 fxbridge-DAXC95To.js
 fxbridge-Dg22HpZu.css
 gift-B8OOsGj9.css
-gift-D0wZtYbB.js
+gift-Ij7SJNHC.js
 guessApi-DESqhT7n.js
 Gurus-1otaBX3I.css
 Gurus-BaJbOXc8.js
@@ -177,7 +177,7 @@ snsheng_balance-SKecnIYX.js
 snsheng_structure-CCyjIi2B.js
 src-BmUdCsRu.js
 sr_breakout_imbalance_pro-DzCpjrZE.js
-stage-Co2_znCI.js
+stage-CxZBeSx4.js
 store-BB5tBvPp.js
 store-ByrYPpAz.js
 store-CjzfAjVm.js
