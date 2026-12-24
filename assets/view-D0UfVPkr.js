@@ -1,0 +1,2 @@
+/*! © 2026 OX Trading (Snsheng) — https://oxtrading.app — All rights reserved. 未經書面授權，禁止複製、修改、反編譯、散布。 */
+var e=`oxc.rank.view`,t=()=>{try{return localStorage.getItem(e)===`k`?`k`:`line`}catch{return`line`}};function n(t){try{localStorage.setItem(e,t)}catch{}}var r=`oxc.rank.open`,i=()=>{try{return localStorage.getItem(r)===`1`}catch{return!1}};function a(e){try{localStorage.setItem(r,e?`1`:`0`)}catch{}}export{a as saveOpen,n as saveView,i as savedOpen,t as savedView};
