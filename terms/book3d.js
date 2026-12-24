@@ -256,7 +256,7 @@
   function proj(fx, fy, sx, sy, ox, oy) { var n = 2, f = 60; return new Float32Array([fx * sx, 0, 0, 0, 0, fy * sy, 0, 0, -ox, -oy, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]); }
   function layout() {   // 照片是 cover 鋪滿的，3D 要對準照片，所以先算照片落在哪
     w = hero.clientWidth; h = hero.clientHeight; var big = w >= 600, iw = big ? 2200 : 900, ih = 1080, s = Math.max(w / iw, h / ih); VR = { w: iw * s, h: ih * s, x: (w - iw * s) / 2, y: big ? (h - ih * s) / 2 : 0, big: big };
-    dpr = Math.min(window.devicePixelRatio || 1, cap); var W = Math.round(w * dpr), Hh = Math.round(h * dpr); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } dirty = true;
+    dpr = Math.min(window.devicePixelRatio || 1, cap); var W = Math.round(w * dpr), Hh = Math.round(h * dpr); if (!(fixed && sized) && (cv.width !== W || cv.height !== Hh)) { cv.width = W; cv.height = Hh; sized = true; } dirty = true;
   }
   var frame = { x: 0, y: 0, k: 0 };
   function aim() {   // 翻開之後書頁要擺在哪：讓開上面的品牌列和下面的查詞紙條；手機打字時鍵盤會蓋掉一半，頁面跟著露出來的地方走
@@ -293,7 +293,7 @@
   }
 
   /* ---------- 動 ---------- */
-  var tw = [], dirty = true, raf = 0, was = 0, seen = true, slow = 0, frames = 0;
+  var tw = [], dirty = true, raf = 0, was = 0, seen = true, slow = 0, frames = 0, cut = false, sized = false, fixed = 'GestureEvent' in window && 'ontouchstart' in window;   // fixed：手機 Safari 核心的畫布中途換大小可能會不見，開頭定了就不換（轉橫時由瀏覽器拉伸，比例照頁面算，不會變形）
   function tween(ms, fn, e, done, wait) { var t = { t: -(wait || 0), ms: ms, fn: fn, e: e || ease, done: done }; tw.push(t); wake(); return t; }
   function kill(t) { var i = tw.indexOf(t); if (i >= 0) tw.splice(i, 1); }
   function wake() { if (!raf && seen && !dead && !document.hidden) { was = 0; raf = requestAnimationFrame(tick); } }
@@ -304,8 +304,8 @@
     if (D && D.kind === 'yaw') { S.yaw += (D.yaw - S.yaw) * (1 - Math.exp(-dt * 18)); S.tilt += (D.yaw * -.24 - S.tilt) * (1 - Math.exp(-dt * 14)); S.vy = 0; live = live || Math.abs(D.yaw - S.yaw) > .0004; }
     else if (S.yaw || S.tilt) { var a = -S.yaw * 34 - S.vy * 11.8; S.vy += a * dt; S.yaw += S.vy * dt; S.tilt += (0 - S.tilt) * (1 - Math.exp(-dt * 6)); if (Math.abs(S.yaw) < .0004 && Math.abs(S.vy) < .002 && Math.abs(S.tilt) < .0004) S.yaw = S.tilt = S.vy = 0; live = true; }
     if (ribbon(dt)) live = true; model(); var Q = pose(); S.Q = Q; if (camera(Q, dt)) live = true;
-    if (live || dirty) { dirty = false; build(Q); render(); }
-    if (live) { frames++; if (real > 30) slow++; if (frames > 40) { if (slow > 24 && cap > 1) { cap = cap > 2 ? 2 : cap > 1.5 ? 1.5 : 1; layout(); } frames = slow = 0; } raf = requestAnimationFrame(tick); } else was = 0;
+    if (live || dirty) { if (cut) { cut = false; layout(); } dirty = false; build(Q); render(); }   // 換大小會把畫布清空，要在同一格馬上畫回去
+    if (live) { frames++; if (real > 30) slow++; if (frames > 40) { if (slow > 24 && cap > 1 && !fixed) { cap = cap > 2 ? 2 : cap > 1.5 ? 1.5 : 1; cut = true; } frames = slow = 0; } raf = requestAnimationFrame(tick); } else was = 0;
     if (dirty && !raf) wake();
   }
 
