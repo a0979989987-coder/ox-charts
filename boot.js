@@ -52,6 +52,7 @@ try { performance.mark('ox:boot'); } catch (e) { /* 舊瀏覽器沒有就算了�
 // 在圖表程式載入之前就轉到新頁，不先跳出圖表。放在網站最外層、獨立一支檔（安全設定不准頁面裡直接寫程式）。
 //   ?member[=老師][&dc=結果]、#member[=老師] → member/?t=老師&dc=結果
 //   ?gift、#gift                             → gift/（12/10 福利自己一頁）
+//   ?quest                                   → quest/（12/25 交易闖關自己一頁）
 //   ?join=代號[&src=來源]                     → join/?e=代號&src=來源
 (function () {
   try {
@@ -62,6 +63,7 @@ try { performance.mark('ox:boot'); } catch (e) { /* 舊瀏覽器沒有就算了�
       if (/^[a-z0-9][a-z0-9-]{1,30}$/.test(e)) { location.replace(base + 'join/?e=' + e + (/^[a-z0-9_-]{1,20}$/.test(src) ? '&src=' + src : '')); return; }
     }
     if (q.has('gift') || h === '#gift') { location.replace(base + 'gift/'); return; }
+    if (q.has('quest')) { location.replace(base + 'quest/'); return; }
     if (q.has('member') || hm) {
       var t = q.get('member') || (hm && hm[1]) || '', dc = q.get('dc') || '', p = [];
       if (/^(snsheng|sheng|chameleon|lucas)$/.test(t)) p.push('t=' + t);
@@ -96,7 +98,7 @@ try { performance.mark('ox:boot'); } catch (e) { /* 舊瀏覽器沒有就算了�
    馬上要轉去會員／福利／報名頁的不抓。開發模式沒有那兩個 meta，這段什麼都不做。 */
 (function () {
   try {
-    if (/[?&](member|gift|join)\b/.test(location.search) || /^#(member|gift)\b/.test(location.hash)) return;
+    if (/[?&](member|gift|join|quest)\b/.test(location.search) || /^#(member|gift)\b/.test(location.hash)) return;
     var mob = !!window.matchMedia && matchMedia('(max-width: 767px), (pointer: coarse) and (max-height: 520px)').matches;
     var m = document.querySelector('meta[name="ox-pre-' + (mob ? 'm' : 'd') + '"]');
     if (!m) return;
