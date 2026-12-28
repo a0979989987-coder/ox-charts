@@ -1,0 +1,2 @@
+/*! © 2026 OX Trading (Snsheng) — https://oxtrading.app — All rights reserved. 未經書面授權，禁止複製、修改、反編譯、散布。 */
+import{r as e}from"./rolldown-runtime-BCiCTKAo.js";var t=e({saveOpen:()=>s,saveView:()=>i,savedOpen:()=>o,savedView:()=>r}),n=`oxc.rank.view`,r=()=>{try{return localStorage.getItem(n)===`k`?`k`:`line`}catch{return`line`}};function i(e){try{localStorage.setItem(n,e)}catch{}}var a=`oxc.rank.open`,o=()=>{try{return localStorage.getItem(a)===`1`}catch{return!1}};function s(e){try{localStorage.setItem(a,e?`1`:`0`)}catch{}}export{t as a,r as i,i as n,o as r,s as t};
