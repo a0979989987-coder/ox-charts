@@ -1,5 +1,5 @@
 /* 免費講義下載頁 /books/：書自己就是畫面。--bg 是封面的底色，--paper 是內頁的紙，--red 是書裡畫線的紅 */
-@font-face { font-family: 'OX Book'; src: url(/books/art/ming.woff2?v=ca0ab0ed) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'OX Book'; src: url(/books/art/ming.woff2?v=67496579) format('woff2'); font-weight: 400 900; font-display: swap; }
 :root { --ink: #262019; --soft: #62574a; --rule: rgba(38, 32, 25, .28); }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -32,7 +32,7 @@ section { margin-bottom: 58px; } section > h2 { font-size: 27px; margin-bottom: 
 .strip .pg { flex: 0 0 66%; max-width: 300px; scroll-snap-align: start; } .strip img { box-shadow: 0 10px 20px rgba(38, 32, 25, .24); } .strip span { display: block; margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 1.5; }
 
 /* 下載：整頁只有這一顆，放在封面上。--y 是離封面上緣多遠（螢幕寬的百分之幾），每本的空白處不一樣 */
-main { position: relative; } .one { position: absolute; z-index: 1; left: 8.2vw; top: calc(var(--y) * 1vw); } .one small { display: none; }
+main { position: relative; } .one { position: absolute; z-index: 1; left: calc(var(--x) * 1vw); top: calc(var(--y) * 1vw); } .one small { display: none; }
 .one { transition: opacity .2s, visibility 0s; } .one.hide { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
 /* 往下滑就藏起來；點一下畫面，才從上面跳出來 */
 .one.pop { position: fixed; z-index: 5; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top)); display: flex; justify-content: center; pointer-events: none; animation: pop .22s ease-out; } .one.pop .dl { pointer-events: auto; box-shadow: 0 10px 26px rgba(38, 32, 25, .42); } .one.pop small { display: none; }
