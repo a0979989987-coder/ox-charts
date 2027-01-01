@@ -1,5 +1,5 @@
 /* 免費講義下載頁 /books/：書自己就是畫面。--bg 是封面的底色，--paper 是內頁的紙，--red 是書裡畫線的紅 */
-@font-face { font-family: 'OX Book'; src: url(/books/art/ming.woff2?v=67496579) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'OX Book'; src: url(/books/art/ming.woff2?v=c7bfadef) format('woff2'); font-weight: 400 900; font-display: swap; }
 :root { --ink: #262019; --soft: #62574a; --rule: rgba(38, 32, 25, .28); }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -38,7 +38,7 @@ main { position: relative; } .one { position: absolute; z-index: 1; left: calc(v
 .one.pop { position: fixed; z-index: 5; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top)); display: flex; justify-content: center; pointer-events: none; animation: pop .22s ease-out; } .one.pop .dl { pointer-events: auto; box-shadow: 0 10px 26px rgba(38, 32, 25, .42); } .one.pop small { display: none; }
 @keyframes pop { from { transform: translateY(-70px); } }
 .tip { position: fixed; z-index: 5; inset: auto 16px calc(16px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; padding: 14px 20px; font-size: 16px; line-height: 1.6; color: #fff; background: #262019; border-radius: 6px; box-shadow: 0 10px 26px rgba(38, 32, 25, .4); }
-.dl { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; font: 800 18px/1 'OX Book', 'Noto Serif TC', serif; color: #fff; background: var(--red); border-radius: 6px; white-space: nowrap; transition: transform .12s, filter .12s; } .dl:active { transform: translateY(2px); filter: brightness(.9); }
+.dl { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; font: 800 18px/1 'OX Book', 'Noto Serif TC', serif; color: #1e242b; background: #ffc845; border-radius: 6px; white-space: nowrap; transition: transform .12s, filter .12s; } .dl:active { transform: translateY(2px); filter: brightness(.9); }
 .dl svg { width: 20px; height: 20px; } svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .shelf { display: flex; gap: 20px; } .shelf a { width: 104px; } .shelf img { box-shadow: 0 8px 16px rgba(38, 32, 25, .28); } .shelf b { display: block; margin-top: 10px; font-weight: 800; line-height: 1.4; } .shelf span { font-size: 15px; color: var(--soft); }
 .also { margin-top: 26px; border-top: 1px solid var(--rule); } .also a { display: block; padding: 13px 0; border-bottom: 1px solid var(--rule); font-weight: 700; }
