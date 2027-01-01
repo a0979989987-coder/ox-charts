@@ -1,0 +1,67 @@
+/* 免費講義下載頁 /books/：書自己就是畫面。--bg 是封面的底色，--paper 是內頁的紙，--red 是書裡畫線的紅 */
+@font-face { font-family: 'OX Book'; src: url(/books/art/ming.woff2?v=ca0ab0ed) format('woff2'); font-weight: 400 900; font-display: swap; }
+:root { --ink: #262019; --soft: #62574a; --rule: rgba(38, 32, 25, .28); }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 500 17.5px/1.8 'OX Book', 'Noto Serif TC', 'Songti TC', PMingLiU, serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: clip; touch-action: pan-x pan-y; }
+@media (hover: none) { body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
+a { color: inherit; text-decoration: none; } img { display: block; max-width: 100%; height: auto; } button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ol, ul { list-style: none; padding: 0; } p { text-wrap: pretty; } h1, h2 { font-weight: 900; line-height: 1.3; text-wrap: balance; }
+:focus-visible { outline: 3px solid #1f5da8; outline-offset: 3px; } [hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.cover img { width: 100%; }
+.body { position: relative; padding: 46px 24px calc(40px + env(safe-area-inset-bottom)); background: var(--paper) url(/books/art/paper.webp) 0 0 / 256px; background-blend-mode: multiply; }
+section { margin-bottom: 58px; } section > h2 { font-size: 27px; margin-bottom: 14px; }
+.intro h2 { font-size: 34px; margin-bottom: 18px; } .intro p + p { margin-top: 12px; }
+
+/* 目錄：左邊是書側邊的索引貼 */
+.toc { margin-left: -24px; }
+.toc li { display: grid; grid-template-columns: 66px 1fr auto; gap: 14px; align-items: center; margin-bottom: 7px; }
+.toc i { display: flex; align-items: center; justify-content: center; height: 42px; font-style: normal; font-weight: 800; font-size: 16.5px; letter-spacing: 1px; color: #fff; border-radius: 0 7px 7px 0; }
+.toc span { font-size: 16px; line-height: 1.5; } .toc b { font-weight: 800; color: var(--red); font-variant-numeric: lining-nums; }
+
+.four { display: grid; grid-template-columns: auto 1fr; gap: 4px 22px; counter-reset: n; margin-bottom: 20px; width: max-content; max-width: 100%; }
+.four li { counter-increment: n; font-weight: 800; white-space: nowrap; } .four li::before { content: counter(n) '　'; color: var(--red); font-weight: 900; }
+.spread { display: flex; margin: 0 -12px 16px; box-shadow: 0 14px 30px rgba(38, 32, 25, .26); } .spread .pg { flex: 1; min-width: 0; } .spread .pg span { display: none; } .spread .pg + .pg { border-left: 1px solid rgba(38, 32, 25, .3); }
+.spread.n1 { width: 74%; margin: 0 auto 20px; }
+.pg { display: block; text-align: left; } .pg img { width: 100%; }
+
+/* 先翻幾頁：手指往左撥 */
+.strip { display: flex; gap: 14px; margin: 0 -24px; padding: 4px 24px 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 24px; overscroll-behavior-x: contain; scrollbar-width: none; } .strip::-webkit-scrollbar { display: none; }
+.strip .pg { flex: 0 0 66%; max-width: 300px; scroll-snap-align: start; } .strip img { box-shadow: 0 10px 20px rgba(38, 32, 25, .24); } .strip span { display: block; margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+
+/* 下載：整頁只有這一顆，放在封面上。--y 是離封面上緣多遠（螢幕寬的百分之幾），每本的空白處不一樣 */
+main { position: relative; } .one { position: absolute; z-index: 1; left: 8.2vw; top: calc(var(--y) * 1vw); } .one small { display: none; }
+.one { transition: opacity .2s, visibility 0s; } .one.hide { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+/* 往下滑就藏起來；點一下畫面，才從上面跳出來 */
+.one.pop { position: fixed; z-index: 5; left: 0; right: 0; top: calc(14px + env(safe-area-inset-top)); display: flex; justify-content: center; pointer-events: none; animation: pop .22s ease-out; } .one.pop .dl { pointer-events: auto; box-shadow: 0 10px 26px rgba(38, 32, 25, .42); } .one.pop small { display: none; }
+@keyframes pop { from { transform: translateY(-70px); } }
+.tip { position: fixed; z-index: 5; inset: auto 16px calc(16px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; padding: 14px 20px; font-size: 16px; line-height: 1.6; color: #fff; background: #262019; border-radius: 6px; box-shadow: 0 10px 26px rgba(38, 32, 25, .4); }
+.dl { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 24px; font: 800 18px/1 'OX Book', 'Noto Serif TC', serif; color: #fff; background: var(--red); border-radius: 6px; white-space: nowrap; transition: transform .12s, filter .12s; } .dl:active { transform: translateY(2px); filter: brightness(.9); }
+.dl svg { width: 20px; height: 20px; } svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.shelf { display: flex; gap: 20px; } .shelf a { width: 104px; } .shelf img { box-shadow: 0 8px 16px rgba(38, 32, 25, .28); } .shelf b { display: block; margin-top: 10px; font-weight: 800; line-height: 1.4; } .shelf span { font-size: 15px; color: var(--soft); }
+.also { margin-top: 26px; border-top: 1px solid var(--rule); } .also a { display: block; padding: 13px 0; border-bottom: 1px solid var(--rule); font-weight: 700; }
+footer { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--soft); } footer a { font-weight: 800; color: var(--ink); } 
+
+
+/* 放大看：一頁一個螢幕 */
+.view { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: #191410; } .view::backdrop { background: #191410; }
+.reel { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .reel::-webkit-scrollbar { display: none; } .reel img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: center; scroll-snap-stop: always; }
+.x { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: 10px; width: 46px; height: 46px; display: grid; place-items: center; color: #fff; background: rgba(25, 20, 16, .82); border-radius: 50%; } .x svg { width: 22px; height: 22px; }
+
+/* 全部講義 */
+.hub main { max-width: 900px; margin: 0 auto; padding: calc(44px + env(safe-area-inset-top)) 24px 40px; } .hub h1 { font-size: 42px; } .bks { margin: 30px 0 50px; display: grid; gap: 40px; } .bk { display: grid; grid-template-columns: 46% 1fr; gap: 22px; align-items: end; } .bk img { box-shadow: 0 14px 30px rgba(38, 32, 25, .28); } .bk h2 { font-size: 32px; } .bk p { line-height: 1.6; margin: 6px 0; } .bk small { font-size: 15px; color: var(--soft); }
+
+/* 電腦：左邊封面站著不動，右邊翻 */
+@media (min-width: 900px) {
+  .one.pop { left: max(340px, 40vw); }
+  main:not(.hub main) { display: grid; grid-template-columns: minmax(340px, 40vw) minmax(0, 1fr); }
+  .cover { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; background: var(--bg); } .cover img { width: auto; height: min(86vh, 900px); box-shadow: 0 24px 60px rgba(0, 0, 0, .42); }
+  .body { padding: 176px clamp(48px, 6vw, 110px) 40px; } .body > * { max-width: 640px; } .intro h2 { font-size: 44px; }
+  .toc { margin-left: 0; } .toc i { border-radius: 7px; } .spread { margin: 0 0 20px; } .spread.n1 { width: 52%; margin: 0 0 20px; }
+  .strip { margin: 0; padding: 4px 0 22px; scroll-padding: 0; scrollbar-width: thin; } .strip .pg { flex-basis: 250px; }
+  .one:not(.pop) { left: calc(max(340px, 40vw) + clamp(48px, 6vw, 110px)); top: 76px; display: flex; align-items: center; gap: 18px; } .one:not(.pop) small { display: block; font-size: 16px; color: var(--soft); }
+  .bks { grid-template-columns: 1fr 1fr; } .hub h1 { font-size: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
